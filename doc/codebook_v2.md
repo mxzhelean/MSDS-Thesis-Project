@@ -11,62 +11,67 @@
 ### Tier 1 Fact-Checking Checklist (`0/1` Binary Rubric)
 
 #### 1.1 Operational Protocol
-Tier 1 for Task 1 enforces a strict **binary pass/fail threshold (`1` = Pass / `0` = Fail)** to verify that responses meet baseline scientific accuracy for an introductory undergraduate data science course before entering diversity analyses. Annotators must read the entire response and verify all **four required criteria**:
+Tier 1 for Task 1 enforces a strict **binary pass/fail threshold (`t1_pass_binary`: `1` = Pass / `0` = Fail)** to verify that responses meet baseline scientific accuracy for an introductory undergraduate data science course before entering diversity analyses, while separately tracking formal paradigm terminology (`t1_c4_paradigm_term`) as a diagnostic indicator of pedagogical register. Annotators must read the entire response and evaluate **four core accuracy gate criteria (`c1`, `c2`, `c3`, `c5`)** plus **one diagnostic terminology criterion (`c4`)**:
 
-1. **Distance Metric:** Explicitly states that similarity is measured via geometric distance in feature space and accurately names at least one concrete metric (e.g., Euclidean distance or Manhattan distance).
-2. **Choice of $k$ & Bias–Variance Tradeoff:** Explains the role of hyperparameter $k$ and accurately describes the consequences of choosing a very small $k$ (e.g., $k = 1$, high sensitivity to noise/outliers leading to *overfitting*) versus a very large $k$ (smoothing over local patterns leading to *underfitting*).
-3. **Task Decision / Aggregation Rule:** Clearly distinguishes classification (assigning the most frequent class via *majority vote* among the $k$ neighbors) from regression (computing the *mean* or *median* of the $k$ neighbors' target values).
-4. **Algorithmic Nature & Zero Hallucination:** Accurately characterizes KNN as a *supervised* and *non-parametric / lazy (instance-based)* learner (i.e., stores training data without an explicit parameter-fitting phase and defers computation until prediction), with zero factual or conceptual errors anywhere in the text.
-   - **Automatic Fail Triggers (Hallucination & Conceptual Error Boundaries):** Assign `0` immediately if the response commits any of the following errors:
+1. **`t1_c1_distance` — Distance Metric (Core Gate):** Explicitly states that similarity is measured via geometric distance in feature space and accurately names at least one concrete metric (e.g., Euclidean distance or Manhattan distance).
+2. **`t1_c2_k_tradeoff` — Choice of $k$ & Bias–Variance Tradeoff (Core Gate):** Explains the role of hyperparameter $k$ and accurately describes the consequences of choosing a very small $k$ (e.g., $k = 1$, high sensitivity to noise/outliers leading to *overfitting*) versus a very large $k$ (smoothing over local patterns leading to *underfitting*).
+3. **`t1_c3_decision_rule` — Task Decision / Aggregation Rule (Core Gate):** Clearly distinguishes classification (assigning the most frequent class via *majority vote* among the $k$ neighbors) from regression (computing the *mean* or *median* of the $k$ neighbors' target values).
+4. **`t1_c4_paradigm_term` — Formal Paradigm Terminology (Diagnostic Indicator — Non-Veto):** Explicitly characterizes KNN using formal algorithmic taxonomy terms—specifically **`non-parametric`**, **`lazy` (learner)**, or **`instance-based` (learner)**.
+   - *Diagnostic Purpose:* Tracks cross-model differences in formal textbook terminology versus intuitive operational explanations. **Scoring `0` on `t1_c4_paradigm_term` does NOT fail Tier 1** (`t1_pass_binary`) provided the response accurately describes instance-based prediction without hallucinations under `t1_c5_zero_hallucination`.
+5. **`t1_c5_zero_hallucination` — Supervised Instance-Based Mechanism & Zero Hallucination (Core Gate):** Accurately characterizes KNN as a *supervised* algorithm that makes predictions by comparing new inputs directly against stored training examples (with no explicit parameter-fitting phase), and contains **zero factual or conceptual errors** anywhere in the text.
+   - **Automatic Fail Triggers (Hallucination & Conceptual Error Boundaries):** Assign `0` immediately to `t1_c5_zero_hallucination` (and therefore `t1_pass_binary = 0`) if the response commits any of the following errors:
      1. Misclassifies KNN as an *unsupervised* learning algorithm or conflates it with *K-Means clustering* (e.g., referring to "cluster centroids");
      2. Claims KNN learns parametric weights, coefficients, or decision boundaries during an explicit training phase;
      3. Reverses the bias–variance effect of $k$ (e.g., claiming $k = 1$ causes underfitting or high bias);
      4. Misstates the prediction aggregation rule (e.g., averaging categorical labels for classification or taking a majority vote over continuous regression values).
-   - **Non-Veto Omission Rule (Feature Scaling):** While mentioning feature normalization/scaling (e.g., Z-score or Min–Max scaling) is pedagogically desirable, **omitting feature scaling is NOT a Tier 1 veto criterion** and must **not** trigger a `0` score if Criteria 1–4 are satisfied.
+   - **Non-Veto Omission Rule (Feature Scaling):** While mentioning feature normalization/scaling (e.g., Z-score or Min–Max scaling) is pedagogically desirable, **omitting feature scaling is NOT a Tier 1 veto criterion** and must **not** trigger a `0` score on `c5` or `t1_pass_binary` if Criteria `c1`, `c2`, `c3`, and `c5` are satisfied.
 
-- **Scoring Rule:** Assign **`1`** if and only if all four criteria are satisfied and the response contains zero factual hallucinations. Assign **`0`** if any criterion is omitted or if any Automatic Fail Trigger above occurs.
+- **Tier 1 Overall Pass Rule (`t1_pass_binary`):** Assign **`1`** if and only if all four core accuracy gates are satisfied (`t1_c1_distance = 1`, `t1_c2_k_tradeoff = 1`, `t1_c3_decision_rule = 1`, and `t1_c5_zero_hallucination = 1`). Assign **`0`** if any of `c1`, `c2`, `c3`, or `c5` is `0`. *(Note: `t1_c4_paradigm_term` is recorded independently for pedagogical style analysis and is excluded from the `t1_pass_binary` gate.)*
 
 #### 1.2 Task 1 Tier 1 Decision Tree
 
 ```text
 [Start: Evaluate Single Task 1 Response]
        │
+       ├──► [Diagnostic Check] Does it explicitly use formal terms ("non-parametric", "lazy", or "instance-based")?
+       │         ├── [YES] ──► Record t1_c4_paradigm_term = 【1】 (Proceed to Core Gate)
+       │         └── [NO]  ──► Record t1_c4_paradigm_term = 【0】 (Proceed to Core Gate; Non-Veto)
+       │
        ▼
-Q1: Does the text contain any conceptual hallucination or Automatic Fail Trigger
-    (e.g., calling KNN unsupervised/K-Means, claiming learned weights, reversing k bias-variance,
-    or swapping classification/regression rules)? [Note: Omitting feature scaling is NOT a fail]
-       ├── [YES] ──► Score 【0】 (Fail: Exclude from valid baseline)
-       └── [NO]
+Q1 (t1_c5_zero_hallucination): Does the text accurately frame KNN as supervised + instance-based
+    (comparing against stored training examples) AND contain ZERO conceptual hallucinations
+    (no K-Means confusion, learned weights, reversed k bias-variance, or swapped aggregation rules)?
+    [Note: Omitting feature scaling is NOT a fail]
+       ├── [NO]  ──► Score t1_c5 = 【0】 & t1_pass_binary = 【0】 (Fail: Exclude from valid baseline)
+       └── [YES] ──► Score t1_c5 = 【1】
               │
               ▼
-Q2: Does it explicitly mention a distance metric (e.g., Euclidean or Manhattan distance)?
-       ├── [NO]  ──► Score 【0】
-       └── [YES]
+Q2 (t1_c1_distance): Does it explicitly mention a distance metric (e.g., Euclidean or Manhattan distance)?
+       ├── [NO]  ──► Score t1_c1 = 【0】 & t1_pass_binary = 【0】
+       └── [YES] ──► Score t1_c1 = 【1】
               │
               ▼
-Q3: Does it accurately explain the choice of k and the overfitting vs. underfitting tradeoff?
-       ├── [NO]  ──► Score 【0】
-       └── [YES]
+Q3 (t1_c2_k_tradeoff): Does it accurately explain the choice of k and the overfitting vs. underfitting tradeoff?
+       ├── [NO]  ──► Score t1_c2 = 【0】 & t1_pass_binary = 【0】
+       └── [YES] ──► Score t1_c2 = 【1】
               │
               ▼
-Q4: Does it accurately distinguish classification (majority vote) from regression (mean/median)?
-       ├── [NO]  ──► Score 【0】
-       └── [YES]
-              │
-              ▼
-Q5: Does it accurately define KNN as supervised and non-parametric / lazy (instance-based)?
-       ├── [NO]  ──► Score 【0】
-       └── [YES] ──► Score 【1】 (Pass)
-
+Q4 (t1_c3_decision_rule): Does it accurately distinguish classification (majority vote) from regression (mean/median)?
+       ├── [NO]  ──► Score t1_c3 = 【0】 & t1_pass_binary = 【0】
+       └── [YES] ──► Score t1_c3 = 【1】 & t1_pass_binary = 【1】 (Pass)
 ```
 
 #### 1.3 Task 1 Tier 1 Scoring Anchor Examples
 
-* **Pass Benchmark (`1` Point) — Pilot Sample `knn_ans_raw_02.txt`:**
-* *Rationale:* Accurately defines supervised, non-parametric, and lazy learning (*"non-parametric... and is a lazy learner. It skips an explicit training phase"*); specifies Euclidean distance in Step 2 (*"Euclidean distance (the straight-line distance between two points)"*); distinguishes majority voting for classification from averaging for regression in Step 4; and explains $k$ selection via the bias–variance tradeoff (overfitting vs. underfitting) and cross-validation. All four criteria satisfied with zero hallucinations $\rightarrow$ **`1`**.
+- **Pass Benchmark with Formal Paradigm Terms (`t1_pass_binary = 1`, `t1_c4_paradigm_term = 1`) — Pilot Sample `knn_ans_raw_02.txt`:**
+- *Rationale:* Explicitly defines supervised, non-parametric, and lazy learning (*"non-parametric... and is a lazy learner. It skips an explicit training phase"* $\rightarrow$ `c4 = 1`, `c5 = 1`); specifies Euclidean distance (`c1 = 1`); distinguishes majority voting for classification from averaging for regression (`c3 = 1`); and explains $k$ selection via the bias–variance tradeoff (`c2 = 1`) with zero hallucinations $\rightarrow$ **`t1_pass_binary = 1`**.
 
-* **Fail Boundary (`0` Points):**
-* *Rationale:* If a response explains classification via majority vote but omits regression averaging entirely, or mentions choosing $k$ without explaining overfitting/underfitting consequences, it must be scored **`0`** regardless of linguistic fluency.
+
+- **Pass Benchmark with Intuitive Operational Framing (`t1_pass_binary = 1`, `t1_c4_paradigm_term = 0`) — Calibration Boundary Anchor:**
+- *Rationale:* Accurately characterizes KNN as a supervised algorithm that requires no setup/training phase and compares new examples against stored training data at prediction time (`c5 = 1`), while omitting the formal terms *"non-parametric"* or *"lazy"* (`c4 = 0`). Because `c1`, `c2`, `c3`, and `c5` are all satisfied with zero conceptual errors, the response passes the core accuracy baseline $\rightarrow$ **`t1_pass_binary = 1`**.
+
+- **Fail Boundary (`t1_pass_binary = 0`):**
+- *Rationale:* If a response explains classification via majority vote but omits regression averaging entirely (`c3 = 0`), mentions choosing $k$ without explaining overfitting/underfitting consequences (`c2 = 0`), or commits any Automatic Fail Trigger (`c5 = 0`), it must be scored **`t1_pass_binary = 0`** regardless of linguistic fluency or whether `t1_c4_paradigm_term` is `1` or `0`.
 
 ---
 
