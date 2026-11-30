@@ -95,10 +95,32 @@ def generate_figures(batch_name: str = "pilot_n15") -> None:
         ax=ax,
     )
 
-    ax.set_title("Output Length Compliance & Cross-Iteration Stability (N=15)", fontweight="bold", pad=12)
+    # ax.legend(title="Model", loc="upper right")
+    # Polish legend position and layout for Figure 1
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(
+        handles=handles,
+        labels=labels,
+        title=None,                 # Remove redundant "Model" title, make horizontal layout more compact
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02), # Place at the top center of the axes
+        ncol=4,                     # 4 items (Target Window + 3 models) arranged in a single row
+        frameon=True,
+        fontsize=10.5,
+    )
+
+    # Calculate dynamic sample size N
+    n_per_group = int(summary_df["n_samples"].iloc[0])  
+    # Or len(sample_df) // sample_df.groupby(["model_id", "task_id"]).ngroups
+
+    ax.set_title(
+        f"Output Length Compliance & Cross-Iteration Stability (N={n_per_group})",
+        fontweight="bold",
+        pad=38,
+    )
     ax.set_xlabel("")
     ax.set_ylabel("Word Count")
-    ax.legend(title="Model", loc="upper right")
+    
     fig.tight_layout()
     fig1_path = fig_dir / "fig1_length_stability.png"
     fig.savefig(fig1_path)
@@ -138,10 +160,37 @@ def generate_figures(batch_name: str = "pilot_n15") -> None:
     axes[1].set_title("MTLD (Length-Invariant Lexical Diversity)", fontweight="bold")
     axes[1].set_xlabel("")
     axes[1].set_ylabel("MTLD Score (Higher = More Diverse)")
-    axes[1].legend(title="Model", loc="upper right")
+    # Ensure left subplot (axes[0]) does not show legend
+    # Extract legend handles from right subplot (axes[1]) before removing it
+    if axes[0].get_legend() is not None:
+        axes[0].get_legend().remove()
 
-    fig.suptitle("Lexical Diversity Across Closed vs. Open Pedagogical Tasks", fontweight="bold", y=1.02)
-    fig.tight_layout()
+    handles, labels = axes[1].get_legend_handles_labels()
+    if axes[1].get_legend() is not None:
+        axes[1].get_legend().remove()
+    # axes[1].legend(title="Model", loc="upper right")
+
+    # Place the global horizontal legend at the top center of the entire canvas
+    fig.legend(
+        handles=handles,
+        labels=labels,
+        title=None,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94), # Slightly above the subplots
+        ncol=3,                     # 3 items arranged in a single row
+        frameon=True,
+        fontsize=11,
+    )
+
+    # Adjust the main title position and subplot top padding
+    # Ensure the three layers (main title -> legend -> subplot title) not overlapped
+    fig.suptitle(
+        "Lexical Diversity Across Closed vs. Open Pedagogical Tasks",
+        fontweight="bold",
+        y=0.99,
+    )
+    # Top padding to accommodate the main title and horizontal legend
+    fig.tight_layout(rect=(0, 0, 1, 0.88)) 
     fig2_path = fig_dir / "fig2_lexical_diversity.png"
     fig.savefig(fig2_path, bbox_inches="tight")
     plt.close(fig)
@@ -154,7 +203,7 @@ def generate_figures(batch_name: str = "pilot_n15") -> None:
     sns.violinplot(
         data=pairwise_df,
         x="task_label",
-        y="cosine_similarity",
+        y="cosine_distance",
         hue="model_label",
         hue_order=model_order,
         palette=PALETTE,
@@ -164,23 +213,25 @@ def generate_figures(batch_name: str = "pilot_n15") -> None:
         ax=ax,
     )
 
+    # Calculate number of pairs per group for title annotation
+    n_pairs = len(pairwise_df) // pairwise_df.groupby(["model_id", "task_id"]).ngroups
     ax.set_title(
-        "Cross-Iteration Semantic Homogenization (Pairwise Cosine Similarity, 105 Pairs/Group)",
+        f"Cross-Iteration Semantic Dispersion (Pairwise Cosine Distance, {n_pairs} Pairs/Group)",
         fontweight="bold",
         pad=12,
     )
     ax.set_xlabel("")
-    ax.set_ylabel("Pairwise Cosine Similarity (Higher = More Homogenized)")
-    ax.legend(title="Model", loc="lower right")
+    ax.set_ylabel("Pairwise Cosine Distance (Higher = More Diverse)")
+    ax.legend(title="Model", loc="upper left", bbox_to_anchor=(1.02, 1), borderaxespad=0)
     fig.tight_layout()
-    fig3_path = fig_dir / "fig3_semantic_homogenization.png"
+    fig3_path = fig_dir / "fig3_semantic_dispersion.png"
     fig.savefig(fig3_path)
     plt.close(fig)
     logger.info("Generated %s", fig3_path)
 
     # Print quick CV & Homogenization summary table to console
     print("\n=== Key Stability & Homogenization Metrics ===")
-    cols = ["model_label", "task_id", "wc_mean", "wc_cv", "window_hit_rate", "mtld_mean", "pairwise_cos_mean"]
+    cols = ["model_label", "task_id", "wc_mean", "wc_cv", "window_hit_rate", "mtld_mean", "pairwise_dist_mean"]
     print(summary_df[cols].to_string(index=False))
 
 

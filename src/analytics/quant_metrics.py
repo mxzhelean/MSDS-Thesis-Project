@@ -128,6 +128,11 @@ def run_quantitative_analysis(
 
         mean_cos, sd_cos, pair_sims = compute_pairwise_cosine_stats(group_emb)
 
+        # calculate distance for metric correlation consistency
+        pair_dists = 1.0 - pair_sims
+        mean_dists = float(np.mean(pair_dists))
+        sd_dists = float(np.std(pair_dists, ddof=1))
+
         # Save pairwise similarity distribution for boxplot/violin visualization
         sample_ids = group["sample_id"].tolist()
         for (i, j), sim_val in zip(combinations(range(len(sample_ids)), 2), pair_sims):
@@ -140,6 +145,7 @@ def run_quantitative_analysis(
                     "sample_a": sample_ids[i],
                     "sample_b": sample_ids[j],
                     "cosine_similarity": round(float(sim_val), 5),
+                    "cosine_distance": round(float(1.0 - sim_val), 5),
                 }
             )
 
@@ -160,6 +166,8 @@ def run_quantitative_analysis(
                 "mtld_sd": round(float(group["mtld"].std(ddof=1)), 2),
                 "pairwise_cos_mean": round(mean_cos, 4),
                 "pairwise_cos_sd": round(sd_cos, 4),
+                "pairwise_dist_mean": round(mean_dists, 4),
+                "pairwise_dist_sd": round(sd_dists, 4),
             }
         )
 

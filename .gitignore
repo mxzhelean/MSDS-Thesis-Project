@@ -241,3 +241,7 @@ data/embeddings/*
 !data/processed/smoke_n2/
 !data/annotations/smoke_n2/
 !data/annotations/schema_template.csv
+
+# Other files
+*.pdf
+*.xlsx
