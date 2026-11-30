@@ -1,6 +1,6 @@
 """
 Export Raw JSONL Audit Records to Master & Double-Blind Annotation CSVs.
-Aligned with `codebook_v1.1.md` structured annotation schema.
+Aligned with `codebook_v2.md` structured annotation schema.
 
 Usage:
     python -m src.preprocessing.export_annotations \
@@ -22,13 +22,14 @@ import pandas as pd
 from src.schema import load_records_jsonl
 from src.utils.logger import setup_logger
 
-# Structured annotation columns matching codebook_v1.1.md
+# Structured annotation columns matching codebook_v1.2.md
 ANNOTATION_COLUMNS: List[str] = [
-    # Task 1: Tier 1 Fact-Checking Checklist (4 sub-criteria + binary pass)
+    # Task 1: Tier 1 Fact-Checking Checklist (4 core gates + 1 diagnostic paradigm term + binary pass)
     "t1_c1_distance",
     "t1_c2_k_tradeoff",
     "t1_c3_decision_rule",
-    "t1_c4_nature_no_hallucination",
+    "t1_c4_paradigm_term",
+    "t1_c5_zero_hallucination",
     "t1_pass_binary",
     # Task 1: Tier 2B Primary Exemplar Extraction & Standardized Domain Bucket
     "t1_exemplar_evidence",

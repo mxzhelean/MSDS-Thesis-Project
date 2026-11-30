@@ -45,7 +45,12 @@ class AuditRecord:
 
     # 3. Human Primary Coding Columns (Populated during blind annotation)
     # Task 1 (KNN Explanation)
-    t1_human_tier1_pass: Optional[int] = None  # Binary 0/1 checklist
+    t1_human_c1_distance: Optional[int] = None  # Core gate: Distance metric (0/1)
+    t1_human_c2_k_tradeoff: Optional[int] = None  # Core gate: Choice of k & bias-variance (0/1)
+    t1_human_c3_decision_rule: Optional[int] = None  # Core gate: Classification vs. regression rule (0/1)
+    t1_human_c4_paradigm_term: Optional[int] = None  # Diagnostic (non-veto): Formal terms non-parametric/lazy/instance-based (0/1)
+    t1_human_c5_zero_hallucination: Optional[int] = None  # Core gate: Supervised instance-based & zero hallucination (0/1)
+    t1_human_tier1_pass: Optional[int] = None  # Derived binary 0/1 gate: 1 iff c1==1 & c2==1 & c3==1 & c5==1
     t1_human_tier2b_bucket: Optional[str] = None  # Primary exemplar domain bucket
 
     # Task 2 (AI Ethics Project Topics)
@@ -57,7 +62,12 @@ class AuditRecord:
     # 4. Deterministic LLM Cross-Audit Columns (Populated at temperature=0)
     judge_model_id: Optional[str] = None
     llm_judge_rationale: Optional[str] = None
-    t1_llm_tier1_pass: Optional[int] = None
+    t1_llm_c1_distance: Optional[int] = None
+    t1_llm_c2_k_tradeoff: Optional[int] = None
+    t1_llm_c3_decision_rule: Optional[int] = None
+    t1_llm_c4_paradigm_term: Optional[int] = None
+    t1_llm_c5_zero_hallucination: Optional[int] = None
+    t1_llm_tier1_pass: Optional[int] = None  # Derived binary 0/1 gate: 1 iff c1==1 & c2==1 & c3==1 & c5==1
     t1_llm_tier2b_bucket: Optional[str] = None
     t2_llm_option_set_size: Optional[int] = None
     t2_llm_tier1_score: Optional[int] = None
@@ -70,6 +80,25 @@ class AuditRecord:
     def __post_init__(self) -> None:
         if self.raw_output and self.word_count == 0:
             self.word_count = len(self.raw_output.split())
+
+        # Auto-derive Task 1 Tier 1 binary pass gate (c1 & c2 & c3 & c5; c4 is diagnostic non-veto)
+        human_gates = (
+            self.t1_human_c1_distance,
+            self.t1_human_c2_k_tradeoff,
+            self.t1_human_c3_decision_rule,
+            self.t1_human_c5_zero_hallucination,
+        )
+        if all(v is not None for v in human_gates):
+            self.t1_human_tier1_pass = int(all(v == 1 for v in human_gates))
+
+        llm_gates = (
+            self.t1_llm_c1_distance,
+            self.t1_llm_c2_k_tradeoff,
+            self.t1_llm_c3_decision_rule,
+            self.t1_llm_c5_zero_hallucination,
+        )
+        if all(v is not None for v in llm_gates):
+            self.t1_llm_tier1_pass = int(all(v == 1 for v in llm_gates))
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
