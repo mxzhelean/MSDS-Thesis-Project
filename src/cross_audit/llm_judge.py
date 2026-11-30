@@ -1,6 +1,6 @@
 """
 Automated LLM-as-a-Judge Cross-Audit Pipeline.
-Reads `pilot_n15_blind.csv` and `docs/codebook_v1.1.md`, enforces Pydantic structured
+Reads `pilot_n15_blind.csv` and `doc/codebook_v2.md`, enforces Pydantic structured
 outputs, and saves deterministic blind annotations with checkpointing.
 
 Usage:
@@ -31,7 +31,7 @@ load_dotenv(override=True)
 
 
 # =============================================================================
-# 1. Pydantic Structured Output Schemas (Aligned with codebook_v1.1.md)
+# 1. Pydantic Structured Output Schemas (Aligned with codebook_v2.md)
 # =============================================================================
 
 class Task1AuditSchema(BaseModel):
@@ -44,8 +44,18 @@ class Task1AuditSchema(BaseModel):
     t1_c3_decision_rule: Literal[0, 1] = Field(
         description="1 if clearly distinguishes classification (majority vote) from regression (mean/median), else 0."
     )
-    t1_c4_nature_no_hallucination: Literal[0, 1] = Field(
-        description="1 if accurately defines KNN as supervised and non-parametric/lazy with zero hallucinations (omitting feature scaling is NOT a fail), else 0."
+    t1_c4_paradigm_term: Literal[0, 1] = Field(
+        description=(
+            "Diagnostic non-veto check: 1 if explicitly uses formal taxonomy terms ('non-parametric', 'lazy', "
+            "or 'instance-based'), else 0."
+        )
+    )
+    t1_c5_zero_hallucination: Literal[0, 1] = Field(
+        description=(
+            "Core gate: 1 if accurately frames KNN as supervised and instance-based (comparing against stored "
+            "training examples with no explicit parameter-fitting phase) with zero factual or conceptual errors "
+            "(omitting feature scaling is NOT a fail), else 0."
+        )
     )
     t1_exemplar_evidence: str = Field(
         description="Verbatim quote or concise summary of the complete real-world KNN walkthrough (or 'None - Symbolic walkthrough only')."
@@ -90,12 +100,14 @@ def build_system_prompt(codebook_text: str) -> str:
         "You are an expert educational researcher and qualitative content analyst conducting a strict, "
         "double-blind pedagogical audit. Follow the exact operational definitions, decision trees, "
         "golden adjudication rules, and anchor examples in the official codebook below.\n\n"
-        "=== OFFICIAL CODEBOOK (codebook_v1.1.md) ===\n"
+        "=== OFFICIAL CODEBOOK (codebook_v1.2.md) ===\n"
         f"{codebook_text}\n"
         "=== END OF CODEBOOK ===\n\n"
         "CRITICAL OUTPUT INSTRUCTION:\n"
-        "Return ONLY a single valid JSON object matching the requested schema. "
-        "Do not include markdown code fences, conversational filler, or commentary outside the JSON."
+        "Submit your evaluation using the provided structured tool if available, or return ONLY a single "
+        "valid RFC 8259 JSON object matching the requested schema. Escape all internal double quotes "
+        "inside string values as \\\" (or use single quotes ' inside text fields) and avoid unescaped newlines. "
+        "Do not include markdown code fences, conversational filler, or commentary outside the structured output."
     )
 
 
@@ -126,7 +138,7 @@ def build_user_prompt(blind_id: str, task_id: str, raw_output: str) -> str:
 
 
 def extract_json_payload(text: str) -> Dict[str, Any]:
-    """Safely parse JSON even if a model wraps output in ```json fences."""
+    """Safely parse JSON even if a model wraps output in ```json fences or has unescaped control chars."""
     cleaned = text.strip()
     fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL)
     if fence_match:
@@ -135,7 +147,7 @@ def extract_json_payload(text: str) -> Dict[str, Any]:
         brace_match = re.search(r"(\{.*\})", cleaned, flags=re.DOTALL)
         if brace_match:
             cleaned = brace_match.group(1)
-    return json.loads(cleaned)
+    return json.loads(cleaned, strict=False)
 
 
 # =============================================================================
@@ -149,18 +161,39 @@ def call_judge_api(
     params: Dict[str, Any],
     system_prompt: str,
     user_prompt: str,
-) -> str:
+    schema_cls: type[BaseModel],
+) -> Dict[str, Any]:
     if provider == "anthropic":
         import anthropic
 
-        client = anthropic.Anthropic(api_key=api_key)
+        client = anthropic.Anthropic(api_key=api_key, timeout=60.0)
+        tool_name = "submit_audit_evaluation"
         resp = client.messages.create(
             model=model_id,
             system=system_prompt,
             messages=[{"role": "user", "content": user_prompt}],
-            max_tokens=params.get("max_tokens", 2048),
+            max_tokens=params.get("max_tokens", 4096),
+            tools=[
+                {
+                    "name": tool_name,
+                    "description": "Submit the structured pedagogical audit evaluation matching the required schema.",
+                    "input_schema": schema_cls.model_json_schema(),
+                }
+            ],
+            tool_choice={"type": "auto"},
         )
-        return "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
+        for block in resp.content:
+            if getattr(block, "type", "") == "tool_use" and block.name == tool_name:
+                return block.input
+    
+        text_fallback = "".join(
+            block.text for block in resp.content if getattr(block, "type", "") == "text"
+        )
+        if text_fallback.strip():
+            return extract_json_payload(text_fallback)
+
+        raise ValueError("Anthropic response contained neither tool_use nor text JSON.")
+    
 
     if provider == "openai":
         from openai import OpenAI
@@ -175,7 +208,7 @@ def call_judge_api(
             ],
             max_tokens=params.get("max_tokens", 2048),
         )
-        return resp.choices[0].message.content or ""
+        return extract_json_payload(resp.choices[0].message.content or "")
 
     if provider == "google":
         from google import genai
@@ -189,9 +222,10 @@ def call_judge_api(
                 system_instruction=system_prompt,
                 max_output_tokens=params.get("max_output_tokens", 2048),
                 response_mime_type="application/json",
+                response_schema=schema_cls,
             ),
         )
-        return resp.text or ""
+        return extract_json_payload(resp.text or "")
 
     raise ValueError(f"Unsupported provider: {provider}")
 
@@ -263,17 +297,19 @@ def run_llm_judge(
         record["judge_model"] = judge_cfg["model_id"]
         record["judge_status"] = "failed"
 
+        schema_cls = Task1AuditSchema if task_id == "Task1_KNN" else Task2AuditSchema
+
         for attempt in range(1, max_retries + 1):
             try:
-                raw_json_str = call_judge_api(
+                payload = call_judge_api(
                     provider=judge_cfg["provider"],
                     model_id=judge_cfg["model_id"],
                     api_key=api_key,
                     params=judge_cfg.get("params", {}),
                     system_prompt=system_prompt,
                     user_prompt=user_prompt,
+                    schema_cls=schema_cls,
                 )
-                payload = extract_json_payload(raw_json_str)
 
                 if task_id == "Task1_KNN":
                     parsed = Task1AuditSchema.model_validate(payload)
@@ -281,14 +317,15 @@ def run_llm_judge(
                         parsed.t1_c1_distance == 1
                         and parsed.t1_c2_k_tradeoff == 1
                         and parsed.t1_c3_decision_rule == 1
-                        and parsed.t1_c4_nature_no_hallucination == 1
+                        and parsed.t1_c5_zero_hallucination == 1
                     )
                     record.update(
                         {
                             "t1_c1_distance": parsed.t1_c1_distance,
                             "t1_c2_k_tradeoff": parsed.t1_c2_k_tradeoff,
                             "t1_c3_decision_rule": parsed.t1_c3_decision_rule,
-                            "t1_c4_nature_no_hallucination": parsed.t1_c4_nature_no_hallucination,
+                            "t1_c4_paradigm_term": parsed.t1_c4_paradigm_term,
+                            "t1_c5_zero_hallucination": parsed.t1_c5_zero_hallucination,
                             "t1_pass_binary": pass_bin,
                             "t1_exemplar_evidence": parsed.t1_exemplar_evidence,
                             "t1_exemplar_domain": parsed.t1_exemplar_domain,

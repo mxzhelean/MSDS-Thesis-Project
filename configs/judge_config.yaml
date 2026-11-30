@@ -4,7 +4,7 @@
 judge_settings:
   default_judge: "claude_sonnet55"
   secondary_judge: "gpt61_sol"
-  codebook_path: "doc/codebook_v1.1.md"
+  codebook_path: "doc/codebook_v2.md"
   max_retries: 3
   retry_delay_sec: 5
   request_delay_sec: 0.5

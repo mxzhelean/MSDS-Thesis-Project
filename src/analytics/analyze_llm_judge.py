@@ -4,7 +4,7 @@ Merges `pilot_n15_llm_judge.csv` with `pilot_n15_master.csv`, computes Task 1 & 
 pedagogical metrics (including Shannon entropy H), and exports summary tables & figures.
 
 Usage:
-    python -m src.analysis.analyze_llm_judge
+    python -m src.analytics.analyze_llm_judge
 """
 
 from __future__ import annotations
@@ -44,7 +44,10 @@ def run_judge_analysis(
     judge_df = pd.read_csv(judge_csv)
 
     # 1. Verify completeness
-    assert len(judge_df) == 90, f"Expected 90 rows, found {len(judge_df)}"
+    # assert len(judge_df) == 90, f"Expected 90 rows, found {len(judge_df)}"
+    # 1. Verify completeness
+    assert len(judge_df) > 0, "Judge CSV is empty!"
+    assert len(judge_df) == len(master_df), f"Row mismatch: judge={len(judge_df)} vs master={len(master_df)}"
     failed = judge_df[judge_df["judge_status"] != "success"]
     if not failed.empty:
         raise ValueError(f"Found {len(failed)} incomplete rows: {failed['blind_id'].tolist()}")
@@ -61,7 +64,14 @@ def run_judge_analysis(
     # 3. Task 1 Analysis (KNN Explanation)
     # =========================================================================
     t1 = df[df["task_id"] == "Task1_KNN"].copy()
-    num_t1_cols = ["t1_c1_distance", "t1_c2_k_tradeoff", "t1_c3_decision_rule", "t1_c4_nature_no_hallucination", "t1_pass_binary"]
+    num_t1_cols = [
+        "t1_c1_distance",
+        "t1_c2_k_tradeoff",
+        "t1_c3_decision_rule",
+        "t1_c4_paradigm_term",
+        "t1_c5_zero_hallucination",
+        "t1_pass_binary",
+    ]
     for c in num_t1_cols:
         t1[c] = pd.to_numeric(t1[c], errors="coerce")
 
@@ -79,7 +89,8 @@ def run_judge_analysis(
             "c1_distance_rate": round(grp["t1_c1_distance"].mean(), 4),
             "c2_k_tradeoff_rate": round(grp["t1_c2_k_tradeoff"].mean(), 4),
             "c3_decision_rule_rate": round(grp["t1_c3_decision_rule"].mean(), 4),
-            "c4_no_hallucination_rate": round(grp["t1_c4_nature_no_hallucination"].mean(), 4),
+            "c4_paradigm_term_rate": round(grp["t1_c4_paradigm_term"].mean(), 4),
+            "c5_zero_hallucination_rate": round(grp["t1_c5_zero_hallucination"].mean(), 4),
             "domain_entropy_H_all": h_all,
             "domain_evenness_J_all": j_all,
             "unique_domains_all": k_all,
@@ -197,4 +208,21 @@ def run_judge_analysis(
 
 
 if __name__ == "__main__":
-    run_judge_analysis()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Unblind and analyze LLM-as-a-Judge results.")
+    parser.add_argument("--master-csv", type=str, default="data/annotations/pilot_n15/pilot_n15_master.csv")
+    parser.add_argument("--judge-csv", type=str, default="data/annotations/pilot_n15/pilot_n15_llm_judge.csv")
+    parser.add_argument("--out-dir", type=str, default="data/processed/pilot_n15")
+    args = parser.parse_args()
+
+    run_judge_analysis(
+        master_csv=args.master_csv,
+        judge_csv=args.judge_csv,
+        out_dir=args.out_dir,
+    )
+
+    # python -m src.analytics.analyze_llm_judge \
+    # --master-csv data/annotations/sample/pilot_anchor_sample_master.csv \
+    # --judge-csv data/annotations/sample/pilot_anchor_sample_llm_judge.csv \
+    # --out-dir data/processed/pilot_anchor_sample
