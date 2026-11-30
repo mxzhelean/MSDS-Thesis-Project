@@ -111,6 +111,8 @@ When annotators evaluate the blind sheet, they only complete the column family c
 #### 4. Shared Annotation Notes (Optional)
 
 | Column Name | Data Type | Description |
+| :--- | :---: | :--- |
+| `coder_notes` | `string` | Rationale and commentary for borderline or ambiguous samples. Consulted during Inter-Rater Reliability (IRR) adjudication sessions. |
 
 ---
 

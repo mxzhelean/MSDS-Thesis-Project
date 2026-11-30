@@ -137,7 +137,7 @@ To guarantee verifiable research auditability and prevent data leakage, each pip
 ```
 
 > For detailed judge prompt templates, API timeout rules, and audit trail schemas, see the [Pipeline Operations Protocol](doc/pipeline_ops.md).  
-> Data Provenance & Dictionary: For exact column schemas, task_id tidy namespace conventions (t1_* vs. t2_*), and unblinding protocols, see [PData Covenance Protocol](data/README.md).
+> Data Provenance & Dictionary: For exact column schemas, task_id tidy namespace conventions (t1_* vs. t2_*), and unblinding protocols, see [Data Covenance Protocol](data/README.md).
 ---
 
 ## High-Level Repository Architecture
