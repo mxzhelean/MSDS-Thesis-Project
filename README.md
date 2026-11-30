@@ -117,7 +117,27 @@ flowchart TD
 
 - __Dual-Track Verification:__ Blinded primary human annotations are cross-evaluated against the LLM judge to track Cohen's $\kappa$ agreement metrics directly before downstream statistical testing.
 
-> For detailed judge prompt templates, API timeout rules, and audit trail schemas, see the [Pipeline Operations Protocol](doc/pipeline_ops.md).
+### 🔄 End-to-End Data Lifecycle & Provenance
+
+To guarantee verifiable research auditability and prevent data leakage, each pipeline stage maps strictly to immutable intermediate data assets:
+
+```text
+┌─────────────────────────────────┐       ┌─────────────────────────────────────────────────────────────┐
+│ Computational Pipeline Stage    │       │ Generated Data Assets & Artifacts                           │
+├─────────────────────────────────┼───────┼─────────────────────────────────────────────────────────────┤
+│ 1. Stateless API Execution      │  ───► │ data/raw/{batch_name}.jsonl (Append-only, stateless payloads)│
+│ 2. Blind Desensitization Engine │  ───► │ data/interim/{batch_name}_blind.csv (Desensitized coding)   │
+│                                 │       │ └── data/interim/.master_key.csv (gitignored mapping key)   │
+│ 3. Tier 1 & 2B Dual-Track Coding│  ───► │ data/annotations/human_primary.csv                          │
+│                                 │       │ └── data/annotations/llm_judge.csv                          │
+│ 4. Tier 2A Vector Extraction    │  ───► │ data/embeddings/vectors_{batch}.parquet (Dense embeddings)  │
+│ 5. Hypothesis Testing & ICR     │  ───► │ data/processed/dispersion_metrics.csv                       │
+│                                 │       │ └── thesis/tables/tab_anova_results.tex (Auto-generated TeX)│
+└─────────────────────────────────┘       └─────────────────────────────────────────────────────────────┘
+```
+
+> For detailed judge prompt templates, API timeout rules, and audit trail schemas, see the [Pipeline Operations Protocol](doc/pipeline_ops.md).  
+> Data Provenance & Dictionary: For exact column schemas, task_id tidy namespace conventions (t1_* vs. t2_*), and unblinding protocols, see [PData Covenance Protocol](data/README.md).
 ---
 
 ## High-Level Repository Architecture
