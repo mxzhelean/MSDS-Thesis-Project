@@ -15,12 +15,12 @@ This repository hosts the computational audit pipeline, empirical corpora, evalu
 The project adopts a modular, reproducible research architecture. The design decouples empirical pipeline execution (`src/`, `data/`) from academic document synchronization (`thesis/`), ensuring reproducible data operations alongside Overleaf-integrated LaTeX compilation.
 
 <p align="center">
-  <a href="#-research-roadmap--milestones-nov--dec-2026"><b>🗓️ Roadmap</b></a> •
-  <a href="#-cross-audit-pipeline-architecture"><b>🔬 Audit Pipeline</b></a> •
+  <a href="#research-roadmap--milestones-nov--dec-2026"><b>🗓️ Roadmap</b></a> •
+  <a href="#cross-audit-pipeline-architecture"><b>🔬 Audit Pipeline</b></a> •
   <a href="#-end-to-end-data-lifecycle--provenance"><b>🔄 Data Lifecycle</b></a> •
-  <a href="#-high-level-repository-architecture"><b>🏛️ Architecture</b></a> •
-  <a href="#-quickstart--reproducibility-runbook"><b>⚡ Quickstart</b></a> •
-  <a href="#-git--overleaf-sync-workflow"><b>🔄 Overleaf Sync</b></a>
+  <a href="#high-level-repository-architecture"><b>🏛️ Architecture</b></a> •
+  <a href="#quickstart--reproducibility-runbook"><b>⚡ Quickstart</b></a> •
+  <a href="#git--overleaf-sync-workflow"><b>🔄 Overleaf Sync</b></a>
 </p>
 
 
@@ -240,7 +240,7 @@ To maintain a clean working footprint, detailed file trees, schemas, and chapter
 
 - Complete File Structure & Module Responsibilities: See [Project Architect](doc/architecture.md) for the exhaustive project tree and directory manifest.
 - Judge Specs & Fault Handling Runbook: See [Pipeline Operations Protocol](doc/pipeline_ops.md) for judge prompts, session resets, and retry policies. 
-- Rubric & Coding Decision Trees: See [Pedagogical Audit Codebook & Scoring Protocol](doc/codebook_v1.1.md) for Tier 1 checklists and Tier 2B QCA boundary definitions.
+- Rubric & Coding Decision Trees: See [Pedagogical Audit Codebook & Scoring Protocol](doc/codebook_v2.md) for Tier 1 checklists and Tier 2B QCA boundary definitions.
 
 ```text
 MSDS-Thesis-Project/
