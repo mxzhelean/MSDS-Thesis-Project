@@ -18,14 +18,12 @@ MSDS-Thesis-Project/
 │   │   ├── pilot_n15/             # Current N=15 batch validation (90 responses)
 │   │   └── full_n50/              # Full N=50 production run (300 responses)
 │   ├── processed/                 # Cleaned, Markdown-stripped texts & word-count metadata
-│   ├── annotations/               # Blinded coding sheets (Human Primary + LLM Cross-Audit)
-│   └── embeddings/                # Response-level dense sentence embeddings (.npy / .parquet)
+│   └── annotations/               # Blinded coding sheets (Human Primary + LLM Cross-Audit)
 │
 ├── src/                           # Computational pipeline & empirical scripts
 │   ├── api_execution/             # Automated stateless zero-shot API callers
 │   ├── preprocessing/             # Markdown strippers & text normalization
 │   ├── cross_audit/               # Deterministic (temp=0) LLM-as-a-Judge audit scripts
-│   ├── embeddings/                # Response-level sentence vector generators (Tier 2A)
 │   └── analytics/                 # Cosine distance/centroid variance (Tier 2A), QCA chi-square/KW & ICR (Tier 2B)
 │
 ├── notebooks/                     # Exploratory Data Analysis & visual plots
