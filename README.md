@@ -121,20 +121,25 @@ flowchart TD
 
 ### 🔄 End-to-End Data Lifecycle & Provenance
 
-To guarantee verifiable research auditability and prevent data leakage, each pipeline stage maps strictly to immutable intermediate data assets:
+To guarantee verifiable research auditability and prevent data leakage, each pipeline stage maps strictly to append-only, batch-partitioned data assets (`raw/` $\rightarrow$ `annotations/` $\rightarrow$ `processed/`):
 
 ```text
 ┌─────────────────────────────────┐       ┌─────────────────────────────────────────────────────────────┐
-│ Computational Pipeline Stage    │       │ Generated Data Assets & Artifacts                           │
+│ Computational Pipeline Stage    │       │ Generated Data Assets & Artifacts (per {batch} partition)   │
 ├─────────────────────────────────┼───────┼─────────────────────────────────────────────────────────────┤
-│ 1. Stateless API Execution      │  ───► │ data/raw/{batch_name}.jsonl (Append-only, stateless payloads)│
-│ 2. Blind Desensitization Engine │  ───► │ data/interim/{batch_name}_blind.csv (Desensitized coding)   │
-│                                 │       │ └── data/interim/.master_key.csv (gitignored mapping key)   │
-│ 3. Tier 1 & 2B Dual-Track Coding│  ───► │ data/annotations/human_primary.csv                          │
-│                                 │       │ └── data/annotations/llm_judge.csv                          │
-│ 4. Tier 2A Vector Extraction    │  ───► │ data/embeddings/vectors_{batch}.parquet (Dense embeddings)  │
-│ 5. Hypothesis Testing & ICR     │  ───► │ data/processed/dispersion_metrics.csv                       │
-│                                 │       │ └── thesis/tables/tab_anova_results.tex (Auto-generated TeX)│
+│ 1. Stateless API Execution      │  ───► │ data/raw/{batch}/*.jsonl (Stateless payloads & token metrics)│
+│ 2. Blind Desensitization Engine │  ───► │ data/annotations/{batch}/{batch}_blind.csv (Desensitized)   │
+│                                 │       │ └── data/annotations/{batch}/{batch}_master.csv [GITIGNORED]│
+│ 3. Dual-Track Blind Evaluation  │  ───► │ data/annotations/{batch}/{batch}_llm_judge.csv (Deterministic)│
+│                                 │       │ └── data/annotations/{batch}/{batch}_human_primary.csv      │
+│ 4. Lexical & In-Memory Vectors  │  ───► │ In-memory sentence embeddings (No raw vector blobs on disk) │
+│    (quant_metrics.py)           │       │ ├── data/processed/{batch}/{batch}_sample_metrics.csv       │
+│                                 │       │ ├── data/processed/{batch}/{batch}_group_summary.csv        │
+│                                 │       │ └── data/processed/{batch}/{batch}_pairwise_cosine.csv      │
+│ 5. Unblinded Analytics & ICR    │  ───► │ data/processed/{batch}/{batch}_llm_judge_unblinded.csv      │
+│    (analyze_llm_judge.py)       │       │ ├── {batch}_judge_t1_summary.csv & domain crosstab          │
+│                                 │       │ ├── {batch}_judge_t2_summary.csv & unit breakdowns          │
+│                                 │       │ └── {batch}_llm_judge_overview.png (Multi-panel audit plots)│
 └─────────────────────────────────┘       └─────────────────────────────────────────────────────────────┘
 ```
 

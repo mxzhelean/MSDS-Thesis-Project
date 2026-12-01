@@ -22,19 +22,11 @@ This directory serves as the single source of truth (SSOT) for all empirical cor
 
 The experimental data evolves through five controlled, append-only stages:
 
-1. **Raw Stage (`data/raw/`)**: Pure stateless JSONL responses directly captured from commercial foundation model APIs (Google Gemini, OpenAI GPT, Anthropic Claude) with complete token consumption and latency metrics.
+1. **Raw Capture (`data/raw/{batch}/`)**: Stateless JSONL outputs captured directly from commercial model APIs (GPT, Claude, Gemini) with exact prompt templates, token usage, and latency metadata.
 
-```diff
-- 2. **Interim Stage (`data/interim/`)**: Automated scripts strip Markdown syntax, compute word count metadata, shuffle samples, and assign a unique cryptographic `blind_id`. The master key file (`.master_key.csv`) is generated and strictly gitignored.
-```
+2. **Blinded Annotation (`data/annotations/{batch}/`)**: Automated preprocessing strips formatting artifacts, shuffles response order, and assigns cryptographic `blind_id` keys (with the unblinding lookup `*_master.csv` isolated and gitignored). Both human coders and the deterministic LLM judge independently evaluate the desensitized `{batch}_blind.csv`.
 
-3. **Dual Annotation Stage (`data/annotations/`)**: Human annotators and the deterministic LLM judge independently evaluate the desensitized `{batch}_blind.csv` master sheet.
-
-```diff
-- 4. **Vector Embeddings (`data/embeddings/`)**: Dense sentence vectors extracted for response-level semantic dispersion calculations (Tier 2A).
-```
-
-5. **Processed Analytics (`data/processed/`)**: Merged, unblinded datasets containing finalized Cohen's $\kappa$ metrics, cosine dispersion variances, and QCA categorical distribution tallies feeding into `thesis/tables/`.
+3. **Processed Analytics (`data/processed/{batch}/`)**: Automated lexical/embedding pipelines (`quant_metrics.py`), unblinded adjudication scripts (`analyze_llm_judge.py`), and visualization scripts (`plot_metrics.py`) output sample-level metrics, inter-rater reliability ($\kappa$), pairwise cosine dispersion, QCA categorical tallies, and publication-ready summary figures directly into `data/processed/{batch}/`.
 
 ---
 
@@ -127,9 +119,9 @@ When annotators evaluate the blind sheet, they only complete the column family c
 
 ## Part 3: Blinding, De-identification & Unblinding Protocols
 
-- **De-identification Mechanism**: Model metadata (provider, checkpoint version, sampling temperature, raw prompt) are decoupled from responses and mapped to a randomized SHA-based `blind_id`.
-- **Git Hygiene**: The reverse mapping file (`data/interim/.master_key.csv`) contains proprietary identification keys and MUST NEVER be committed to version control.
-- **Unblinding Protocol**: Automated scripts only merge `blind_id` back to model identities after both human and LLM annotations reach completion and freeze timestamps.
+- **De-identification Mechanism**: Model metadata (`model_id`, `sample_id`, `iteration`, and prompt configurations) are decoupled from generated texts by `src/preprocessing/export_annotations.py` and mapped to a deterministic, randomized `blind_id` (`BLIND_XXX`), producing a clean `{batch}_blind.csv` evaluation sheet.
+- **Git Hygiene**: The reverse lookup key file (`data/annotations/**/*_master.csv`) maps `blind_id` back to model identities and MUST NEVER be opened during manual coding or committed to version control (strictly excluded via `.gitignore`).
+- **Unblinding Protocol**: Downstream analysis (`src/analytics/analyze_llm_judge.py`) only merges `blind_id` back to model identities via `{batch}_master.csv` after annotation batches reach completion and pass completeness assertions.
 
 ---
 
@@ -137,10 +129,29 @@ When annotators evaluate the blind sheet, they only complete the column family c
 
 *(In-progress section)*
 
+The data directory follows a streamlined 3-stage pipeline (`raw/` → `annotations/` → `processed/`), partitioned by experimental batch (`smoke_n2`, `pilot_n15`, `full_n50`). Dense sentence embeddings are computed in-memory during automated metric extraction (`src/analytics/quant_metrics.py`) rather than persisted on disk to prevent version drift.
+
 ```text
 data/
-├── raw/                         # Raw, unmodified API responses (.jsonl)
-├── interim/                     # Blinded sheets (.csv) & gitignored keys
-├── annotations/                 # Completed human and judge scoring sheets
-├── embeddings/                  # Dense response-level vector tensors (.parquet / .npy)
-└── processed/                   # Final consolidated datasets used for hypothesis tests
+├── raw/                                        # Stage 1: Unmodified API responses (.jsonl)
+│   └── {batch}/
+│       ├── claude_haiku45.jsonl
+│       ├── gemini35_flash_lite.jsonl
+│       └── gpt6_luna.jsonl
+├── annotations/                                # Stage 2: Blinded coding & LLM-as-a-Judge sheets
+│   ├── schema_template.csv                     # Reference codebook_v1.2 column schema
+│   └── {batch}/
+│       ├── {batch}_blind.csv                   # Desensitized evaluation input (no model labels)
+│       ├── {batch}_llm_judge.csv               # Deterministic LLM judge audit scores
+│       └── {batch}_master.csv                  # 🔴TBD-[GITIGNORED] Unblinding lookup table
+└── processed/                                  # Stage 3: Final metrics, unblinded tables & figures
+    └── {batch}/
+        ├── {batch}_sample_metrics.csv          # Sample-level word count, TTR, and MTLD
+        ├── {batch}_group_summary.csv           # Group-level lexical & cosine similarity stats
+        ├── {batch}_pairwise_cosine.csv         # Pairwise semantic dispersion distributions
+        ├── {batch}_llm_judge_unblinded.csv     # Merged, unblinded audit dataset
+        ├── {batch}_judge_t1_summary.csv        # Task 1 pass rates (C1–C5) & domain entropy (H, J)
+        ├── {batch}_judge_t1_domain_crosstab.csv# Task 1 exemplar domain frequency matrix
+        ├── {batch}_judge_t2_summary.csv        # Task 2 holistic quality & Code 1 justice shares
+        ├── {batch}_judge_t2_unit_level.csv     # Task 2 unit-level topic coding breakdown
+        └── {batch}_llm_judge_overview.png      # Multi-panel pedagogical audit summary figure

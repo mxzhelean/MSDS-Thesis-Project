@@ -32,19 +32,33 @@ def shannon_entropy(labels: list[str]) -> tuple[float, float, int]:
     return round(h, 4), round(j, 4), k
 
 
+def _infer_batch_prefix(judge_path: Path, out_path: Path, batch_name: str | None) -> str:
+    """Resolve output filename prefix from explicit batch_name, judge CSV stem, or out_dir."""
+    if batch_name:
+        return batch_name.strip()
+    stem = judge_path.stem
+    if stem.endswith("_llm_judge"):
+        return stem[: -len("_llm_judge")]
+    return out_path.name
+
+
 def run_judge_analysis(
-    master_csv: str | Path = "data/annotations/pilot_n15/pilot_n15_master.csv",
-    judge_csv: str | Path = "data/annotations/pilot_n15/pilot_n15_llm_judge.csv",
-    out_dir: str | Path = "data/processed/pilot_n15",
+    master_csv: str | Path | None = None,
+    judge_csv: str | Path | None = None,
+    out_dir: str | Path | None = None,
+    batch_name: str | None = None,
 ) -> dict[str, pd.DataFrame]:
-    out_path = Path(out_dir)
+    effective_batch = batch_name or "pilot_n15"
+    master_path = Path(master_csv) if master_csv else Path(f"data/annotations/{effective_batch}/{effective_batch}_master.csv")
+    judge_path = Path(judge_csv) if judge_csv else Path(f"data/annotations/{effective_batch}/{effective_batch}_llm_judge.csv")
+    out_path = Path(out_dir) if out_dir else Path(f"data/processed/{effective_batch}")
     out_path.mkdir(parents=True, exist_ok=True)
 
-    master_df = pd.read_csv(master_csv)
-    judge_df = pd.read_csv(judge_csv)
+    prefix = _infer_batch_prefix(judge_path, out_path, batch_name)
 
-    # 1. Verify completeness
-    # assert len(judge_df) == 90, f"Expected 90 rows, found {len(judge_df)}"
+    master_df = pd.read_csv(master_path)
+    judge_df = pd.read_csv(judge_path)
+
     # 1. Verify completeness
     assert len(judge_df) > 0, "Judge CSV is empty!"
     assert len(judge_df) == len(master_df), f"Row mismatch: judge={len(judge_df)} vs master={len(master_df)}"
@@ -57,7 +71,7 @@ def run_judge_analysis(
     judge_cols = [c for c in judge_df.columns if c not in ["task_id", "word_count", "raw_output"]]
     df = pd.merge(master_df[prov_cols + ["task_id", "word_count", "raw_output"]], judge_df[judge_cols], on="blind_id")
 
-    unblinded_csv = out_path / "llm_judge_unblinded.csv"
+    unblinded_csv = out_path / f"{prefix}_llm_judge_unblinded.csv"
     df.to_csv(unblinded_csv, index=False, encoding="utf-8-sig")
 
     # =========================================================================
@@ -146,11 +160,11 @@ def run_judge_analysis(
     t2_summary = pd.DataFrame(t2_rows)
     t2_units_df = pd.DataFrame(unit_records)
 
-    # Save tables
-    t1_summary.to_csv(out_path / "judge_t1_summary.csv", index=False, encoding="utf-8-sig")
-    t1_domain_ct.to_csv(out_path / "judge_t1_domain_crosstab.csv", encoding="utf-8-sig")
-    t2_summary.to_csv(out_path / "judge_t2_summary.csv", index=False, encoding="utf-8-sig")
-    t2_units_df.to_csv(out_path / "judge_t2_unit_level.csv", index=False, encoding="utf-8-sig")
+    # Save tables with dynamic batch prefix
+    t1_summary.to_csv(out_path / f"{prefix}_judge_t1_summary.csv", index=False, encoding="utf-8-sig")
+    t1_domain_ct.to_csv(out_path / f"{prefix}_judge_t1_domain_crosstab.csv", encoding="utf-8-sig")
+    t2_summary.to_csv(out_path / f"{prefix}_judge_t2_summary.csv", index=False, encoding="utf-8-sig")
+    t2_units_df.to_csv(out_path / f"{prefix}_judge_t2_unit_level.csv", index=False, encoding="utf-8-sig")
 
     # =========================================================================
     # 5. Generate 3-Panel Overview Figure
@@ -188,14 +202,14 @@ def run_judge_analysis(
     axes[2].legend(frameon=False, fontsize=8.5)
 
     plt.tight_layout()
-    fig.savefig(out_path / "pilot_n15_llm_judge_overview.png")
+    fig.savefig(out_path / f"{prefix}_llm_judge_overview.png")
     plt.close(fig)
 
-    print("=== TASK 1 SUMMARY ===")
+    print(f"=== [{prefix}] TASK 1 SUMMARY ===")
     print(t1_summary.to_string(index=False))
-    print("\n=== TASK 1 DOMAIN CROSSTAB ===")
+    print(f"\n=== [{prefix}] TASK 1 DOMAIN CROSSTAB ===")
     print(t1_domain_ct)
-    print("\n=== TASK 2 SUMMARY ===")
+    print(f"\n=== [{prefix}] TASK 2 SUMMARY ===")
     print(t2_summary.to_string(index=False))
 
     return {
@@ -211,18 +225,21 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Unblind and analyze LLM-as-a-Judge results.")
-    parser.add_argument("--master-csv", type=str, default="data/annotations/pilot_n15/pilot_n15_master.csv")
-    parser.add_argument("--judge-csv", type=str, default="data/annotations/pilot_n15/pilot_n15_llm_judge.csv")
-    parser.add_argument("--out-dir", type=str, default="data/processed/pilot_n15")
+    parser.add_argument("--batch-name", type=str, default=None, help="Batch name (e.g., pilot_n15, full_n50)")
+    parser.add_argument("--master-csv", type=str, default=None, help="Override path to master CSV")
+    parser.add_argument("--judge-csv", type=str, default=None, help="Override path to LLM judge CSV")
+    parser.add_argument("--out-dir", type=str, default=None, help="Override output directory")
     args = parser.parse_args()
 
     run_judge_analysis(
         master_csv=args.master_csv,
         judge_csv=args.judge_csv,
         out_dir=args.out_dir,
+        batch_name=args.batch_name,
     )
 
     # python -m src.analytics.analyze_llm_judge \
+    # --batch-name pilot_anchor_sample \
     # --master-csv data/annotations/sample/pilot_anchor_sample_master.csv \
     # --judge-csv data/annotations/sample/pilot_anchor_sample_llm_judge.csv \
-    # --out-dir data/processed/pilot_anchor_sample
+    # --out-dir data/processed/sample
