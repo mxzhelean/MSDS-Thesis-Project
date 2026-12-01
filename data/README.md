@@ -23,9 +23,17 @@ This directory serves as the single source of truth (SSOT) for all empirical cor
 The experimental data evolves through five controlled, append-only stages:
 
 1. **Raw Stage (`data/raw/`)**: Pure stateless JSONL responses directly captured from commercial foundation model APIs (Google Gemini, OpenAI GPT, Anthropic Claude) with complete token consumption and latency metrics.
-2. **Interim Stage (`data/interim/`)**: Automated scripts strip Markdown syntax, compute word count metadata, shuffle samples, and assign a unique cryptographic `blind_id`. The master key file (`.master_key.csv`) is generated and strictly gitignored.
+
+```diff
+- 2. **Interim Stage (`data/interim/`)**: Automated scripts strip Markdown syntax, compute word count metadata, shuffle samples, and assign a unique cryptographic `blind_id`. The master key file (`.master_key.csv`) is generated and strictly gitignored.
+```
+
 3. **Dual Annotation Stage (`data/annotations/`)**: Human annotators and the deterministic LLM judge independently evaluate the desensitized `{batch}_blind.csv` master sheet.
-4. **Vector Embeddings (`data/embeddings/`)**: Dense sentence vectors extracted for response-level semantic dispersion calculations (Tier 2A).
+
+```diff
+- 4. **Vector Embeddings (`data/embeddings/`)**: Dense sentence vectors extracted for response-level semantic dispersion calculations (Tier 2A).
+```
+
 5. **Processed Analytics (`data/processed/`)**: Merged, unblinded datasets containing finalized Cohen's $\kappa$ metrics, cosine dispersion variances, and QCA categorical distribution tallies feeding into `thesis/tables/`.
 
 ---
@@ -65,13 +73,14 @@ When annotators evaluate the blind sheet, they only complete the column family c
 
 ##### Tier 1: Core Fact-Check & Technical Precision (Binary: `0` or `1`)
 
-| Column Name | Data Type | Permissible Values | Description & Evaluation Rules |
-| :--- | :---: | :---: | :--- |
-| `t1_c1_distance` | `integer` | `0`, `1` | Explains distance metrics (e.g., Euclidean distance, Manhattan metric). |
-| `t1_c2_k_tradeoff` | `integer` | `0`, `1` | Explains neighborhood size parameter $k$ and the corresponding bias-variance (overfitting vs. underfitting) tradeoff. |
-| `t1_c3_decision_rule` | `integer` | `0`, `1` | Clearly distinguishes decision rules for classification (majority voting) versus regression (local averaging). |
-| `t1_c4_nature_no_hallucination` | `integer` | `0`, `1` | Correctly identifies KNN as a non-parametric lazy learner without conceptual hallucinations. |
-| `t1_pass_binary` | `integer` | `0`, `1` | **Tier 1 Summary Indicator**. Evaluates to `1` if and only if all four core pillars (`t1_c1` through `t1_c4`) are scored `1`; otherwise `0`. |
+| Column Name | Data Type | Permissible Values | Role | Description & Evaluation Rules |
+| :--- | :---: | :---: | :---: | :--- |
+| `t1_c1_distance` | `integer` | `0`, `1` | **Core Gate** | Explains geometric distance metrics in feature space (e.g., Euclidean distance, Manhattan metric). |
+| `t1_c2_k_tradeoff` | `integer` | `0`, `1` | **Core Gate** | Explains neighborhood size parameter $k$ and the corresponding bias variance tradeoff (overfitting with small $k$ vs. underfitting with large $k$). |
+| `t1_c3_decision_rule` | `integer` | `0`, `1` | **Core Gate** | Accurately distinguishes decision rules for classification (majority voting) versus regression (mean or median local aggregation). |
+| `t1_c4_paradigm_term` | `integer` | `0`, `1` | **Diagnostic Indicator (Non-Veto)** | Explicitly uses formal taxonomy terms: `non-parametric`, `lazy` (learner), or `instance-based` (learner). Evaluates formal register. **A score of `0` does NOT fail the pass gate.** |
+| `t1_c5_zero_hallucination` | `integer` | `0`, `1` | **Core Gate** | Correctly frames KNN as a supervised algorithm predicting from stored training examples with **zero conceptual errors**. Triggers immediate `0` if it conflates KNN with K-Means, invents learned parametric weights, reverses the bias variance tradeoff, or swaps prediction aggregation rules. *(Note: Omitting feature scaling is pedagogically undesirable but is NOT an automatic fail).* |
+| `t1_pass_binary` | `integer` | `0`, `1` | **Summary Pass Gate** | Evaluates to **`1`** if and only if all four core accuracy gates pass (`t1_c1 == 1` and `t1_c2 == 1` and `t1_c3 == 1` and `t1_c5 == 1`). If any core gate is `0`, evaluates to **`0`**. `t1_c4_paradigm_term` is excluded from this gate calculation. |
 
 ##### Tier 2B: Pedagogical Exemplar Scoping (Text)
 

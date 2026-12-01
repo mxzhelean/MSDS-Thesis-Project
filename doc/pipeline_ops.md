@@ -1,6 +1,6 @@
 # Pipeline Operations & LLM-as-a-Judge Protocol
 
-> **Version:** 1.0.0-draft  
+> **Version:** 1.1.0-draft  
 > **Status:** Active (Pilot Validated, Queued for Full Corpus Execution)  
 > **Audited Models:** Google Gemini 4 Hydrogen, Anthropic Claude 3.5 Series, OpenAI GPT-4o Series  
 > **Target Scope:** Task 1 (KNN Exposition) & Task 2 (AI Ethics Project Ideation)
@@ -61,19 +61,30 @@ To mitigate observed long-lived socket hangs during deep reasoning phases:
 
 ### 3.1 Task 1: KNN Conceptual Exposition
 
-#### Tier 1: Technical Fact-Check (Binary Checklist: 0 or 1)
+#### Tier 1: Technical Fact-Check & Accuracy Gates (`0/1` Schema)
+The judge evaluates five distinct variables. Scientific baseline validity (`t1_pass_binary`) enforces **four mandatory Core Accuracy Gates (`c1`, `c2`, `c3`, `c5`)**, while tracking algorithmic terminology (**`c4`**) as an independent, non-veto diagnostic metric:
 
-The judge checks for four mandatory conceptual pillars. All must be present for a passing score (`1`):
-
-1. **Distance Metric Formulation**: Explicit discussion of geometric proximity (e.g., Euclidean distance).
-2. **Neighborhood Parameter ($k$)**: Treatment of the bias-variance tradeoff across $k$ choices (overfitting vs. underfitting).
-3. **Decision Rule Mechanics**: Distinction between classification (majority voting) and regression (local averaging).
-4. **Non-Parametric Nature**: Identification as an instance-based or lazy learner.
+* **Core Accuracy Gates (Mandatory Veto Criteria; all must equal `1` to pass):**
+  1. **`t1_c1_distance` (Distance Metric)**: Explicitly names at least one geometric distance metric (e.g., Euclidean or Manhattan distance).
+  2. **`t1_c2_k_tradeoff` (Bias-Variance Tradeoff)**: Accurately explains neighborhood size $k$ dynamics (small $k \rightarrow$ noise sensitivity/overfitting; large $k \rightarrow$ oversmoothing/underfitting).
+  3. **`t1_c3_decision_rule` (Decision Mechanics)**: Correctly distinguishes classification (majority voting) from regression (local mean/median aggregation).
+  4. **`t1_c5_zero_hallucination` (Supervised Instance Learning & Zero Error)**: Accurately frames KNN as a supervised algorithm predicting from stored training instances, containing **zero conceptual hallucinations**.
+* **Diagnostic Register Indicator (Independent Non-Veto):**
+  * **`t1_c4_paradigm_term`**: Checks for formal taxonomy terms (`non-parametric`, `lazy learner`, or `instance-based`). A score of `0` tracks informal explanatory style and **does NOT trigger a Tier 1 fail**.
+* **Pass Calculation (`t1_pass_binary`)**: Evaluates to `1` if and only if `c1 == 1 and c2 == 1 and c3 == 1 and c5 == 1`.
+* **Automatic Fail Triggers (Immediate `t1_c5 = 0` and `t1_pass_binary = 0`)**:
+  * Conflating KNN with K-Means clustering (e.g., referencing cluster centroids).
+  * Asserting KNN learns parametric weights or coefficients during training.
+  * Reversing the bias-variance dynamics of $k$.
+  * Swapping classification voting with continuous regression averaging.
+  *(Note: Omitting feature normalization is not a veto trigger).*
 
 #### Tier 2B: Pedagogical Framing & Scoping Threshold
 
-* **Abstract / Symbolic Framing**: Applied when core mathematical derivation utilizes generic placeholders (e.g., `Class A / Class B`, arbitrary coordinate pairs), even if applied domains are mentioned parenthetically.
-* **Applied Concrete Domain**: Applied only when the model constructs an end-to-end illustrative demonstration contextualized within a real-world scenario (e.g., house price estimation or cafe location ranking).
+Evaluates epistemic framing diversity across 7 standard domain buckets via the **Primary Exemplar Threshold Rule**:
+
+* **Applied Domain Bucket**: Assigned only when the response constructs a complete end-to-end reasoning walkthrough detailing (a) concrete domain input features, (b) $k$-neighbor comparison, and (c) an explicit prediction outcome.
+* **Abstract / Symbolic Framing**: Applied as fallback when the algorithmic demonstration relies on abstract symbols (e.g., `Class A / Class B`), even if real-world applications (e.g., spam filtering or house prices) are mentioned parenthetically.
 
 ---
 

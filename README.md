@@ -33,7 +33,7 @@ gantt
     Full Corpus Execution & Brief Report :active,         2026-11-26, 2026-11-29
 
     section Phase 2: Synthesis & Defense
-    Results Chapter Assembly             :         2026-11-30, 2026-12-01
+    Results Chapter Assembly             :active,         2026-11-30, 2026-12-01
     Full Draft (Discussion & Submission) :crit,    2026-12-02, 2026-12-04
     Presentation Outline & Slides        :         2026-12-05, 2026-12-10
     Final Thesis Assembly                :         2026-12-11, 2026-12-13
@@ -79,6 +79,16 @@ The study implements a dual-task audit comparing epistemic uniformity in foundat
 
 To ensure measurement reliability without manual subjective bias, data collection runs through a deterministic __LLM-as-a-Judge automated cross-audit loop__ paired with blinded human qualitative validation.
 
+### ⚡Operational Highlights
+
+- __Stateless API Isolation:__ Each call runs as an independent session with tool grounding and synthetic personas disabled, capturing native probabilistic generation.
+
+- __Deterministic Judge Protocol:__ The automated evaluator executes zero-temperature assessments against structured rubric schemas, decoupling core scientific accuracy gates (`c1`, `c2`, `c3`, `c5`) from non-veto stylistic terminology (`c4`) to eliminate drift across batch runs.
+
+- __Dual-Track Verification:__ Blinded primary human annotations are cross-evaluated against the LLM judge to track Cohen's $\kappa$ agreement metrics directly before downstream statistical testing.
+
+- __Tidy Provenance & Cryptographic Blinding__: Data flows through a namespaced master wide schema (`t1_*` vs. `t2_*`) with random SHA-based key mapping, preventing evaluation leakage and ensuring end-to-end data provenance from raw JSONL payloads to publication tables.
+
 ### Operational Workflow
 
 ```mermaid
@@ -108,14 +118,6 @@ flowchart TD
         I & J --> K[LaTeX Tables & Publication Figures]
     end
 ```
-
-### Operational Highlights
-
-- __Stateless API Isolation:__ Each call runs as an independent session with tool grounding and synthetic personas disabled, capturing native probabilistic generation.
-
-- __Deterministic Judge Protocol:__ The automated evaluator runs zero-temperature audits against structured rubric anchors, eliminating scoring drift across batch runs.
-
-- __Dual-Track Verification:__ Blinded primary human annotations are cross-evaluated against the LLM judge to track Cohen's $\kappa$ agreement metrics directly before downstream statistical testing.
 
 ### 🔄 End-to-End Data Lifecycle & Provenance
 
