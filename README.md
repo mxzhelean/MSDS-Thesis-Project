@@ -14,6 +14,16 @@ This repository hosts the computational audit pipeline, empirical corpora, evalu
 
 The project adopts a modular, reproducible research architecture. The design decouples empirical pipeline execution (`src/`, `data/`) from academic document synchronization (`thesis/`), ensuring reproducible data operations alongside Overleaf-integrated LaTeX compilation.
 
+<p align="center">
+  <a href="#-research-roadmap--milestones-nov--dec-2026"><b>🗓️ Roadmap</b></a> •
+  <a href="#-cross-audit-pipeline-architecture"><b>🔬 Audit Pipeline</b></a> •
+  <a href="#-end-to-end-data-lifecycle--provenance"><b>🔄 Data Lifecycle</b></a> •
+  <a href="#-high-level-repository-architecture"><b>🏛️ Architecture</b></a> •
+  <a href="#-quickstart--reproducibility-runbook"><b>⚡ Quickstart</b></a> •
+  <a href="#-git--overleaf-sync-workflow"><b>🔄 Overleaf Sync</b></a>
+</p>
+
+
 ---
 
 ## Research Roadmap & Milestones (Nov – Dec 2026)
@@ -30,10 +40,10 @@ gantt
     section Phase 1: Quantitative Core
     Pipeline Setup & Pilot Samples       :done,    2026-11-20, 2026-11-22
     Revised Draft (15 Samples)        :done,  2026-11-23, 2026-11-25
-    Full Corpus Execution & Brief Report :active,         2026-11-26, 2026-11-29
+    Full Corpus Execution & Brief Report :done,         2026-11-26, 2026-11-29
 
     section Phase 2: Synthesis & Defense
-    Results Chapter Assembly             :active,         2026-11-30, 2026-12-01
+    Results Chapter Assembly             :done,         2026-11-30, 2026-12-01
     Full Draft (Discussion & Submission) :crit,    2026-12-02, 2026-12-04
     Presentation Outline & Slides        :         2026-12-05, 2026-12-10
     Final Thesis Assembly                :         2026-12-11, 2026-12-13
@@ -89,34 +99,111 @@ To ensure measurement reliability without manual subjective bias, data collectio
 
 - __Tidy Provenance & Cryptographic Blinding__: Data flows through a namespaced master wide schema (`t1_*` vs. `t2_*`) with random SHA-based key mapping, preventing evaluation leakage and ensuring end-to-end data provenance from raw JSONL payloads to publication tables.
 
-### Operational Workflow
+### Empirical Audit Workflow & Cross-Validation Protocol
 
 ```mermaid
-flowchart TD
-    subgraph DataCollection["1. Stateless Sampling Pipeline"]
-        A[Locked Baseline Prompts] --> B[Stateless API Callers\nGemini 4 / GPT / Claude]
-        B --> C[(Raw JSONL Payloads\nSession Reset / No Memory)]
+flowchart LR
+    %% %% 样式类定义
+    %% classDef col1 fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a;
+    %% classDef col2 fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+    %% classDef col3 fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b;
+    %% classDef judge fill:#fdf4ff,stroke:#c026d3,stroke-width:2px,color:#701a75;
+    %% classDef human fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#78350f;
+    %% classDef store fill:#ffffff,stroke:#94a3b8,stroke-dasharray: 3 3,color:#334155;
+%% 
+    %% %% Pillar 1: Ingestion
+    %% subgraph P1 ["PILLAR 1: STATELESS SAMPLING"]
+        %% direction TB
+        %% A([Locked Baseline Prompts]):::col1
+        %% --> B[Stateless API Callers<br/>Gemini / GPT / Claude]:::col1
+        %% --> C[(Append-Only Raw JSONL)]:::store
+        %% --> D[Text Stripping & Metadata]:::col1
+    %% end
+%% 
+    %% %% Pillar 2: Core Audit Loop (Highlight)
+    %% subgraph P2 ["PILLAR 2: DUAL-TRACK CROSS-AUDIT"]
+        %% direction TB
+        %% E1[Tier 1 Checklist & Tier 2B QCA]:::col2 --> J[["Deterministic LLM Judge<br/>(temp = 0.0)"]]:::judge
+        %% E2[Blinded Annotation Master Sheet]:::col2 --> H[Blinded Human Primary Coder]:::human
+        %% J & H --> ICR([Inter-Coder Reliability Engine<br/>Cohen's Kappa & Agreement]):::col2
+    %% end
+%% 
+    %% %% Pillar 3: Empirical Analytics
+    %% subgraph P3 ["PILLAR 3: EMPIRICAL SYNTHESIS"]
+        %% direction TB
+        %% G1[In-Memory Embeddings<br/>Pairwise Cosine Dispersion]:::col3
+        %% --> STAT[Non-parametric Hypothesis Tests<br/>Chi-Square & Kruskal-Wallis]:::col3
+        %% --> OUT[(Publication Tables & LaTeX Artifacts)]:::col3
+    %% end
+%% 
+    %% %% 阶段间仅保留两条简洁主干线（杜绝多线交织导致下坠）
+    %% D --> E1 & E2
+    %% ICR --> STAT
+    %% D -.->|In-Memory Cache| G1
+%% 
+    %% style P1 fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px;
+    %% style P2 fill:#f0f9ff,stroke:#0284c7,stroke-width:2px;
+    %% style P3 fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px;
+```
+
+```mermaid
+flowchart TB
+    %% Styling Class Definitions
+    classDef base fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a;
+    classDef judge fill:#fdf4ff,stroke:#c026d3,stroke-width:2px,color:#701a75;
+    classDef human fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#78350f;
+    classDef out fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b;
+    classDef store fill:#ffffff,stroke:#94a3b8,stroke-dasharray: 3 3,color:#334155;
+
+    %% ================= ROW 1: INGESTION & PIPELINE ROUTING =================
+    subgraph R1 ["PHASE I: DATA INGESTION & PIPELINE ROUTING"]
+        direction LR
+        subgraph S1 ["1. Stateless Sampling"]
+            direction TB
+            P([Baseline Prompts]):::base --> API[API Invocation<br/>Gemini / GPT / Claude]:::base --> RAW[(Raw JSONL Payloads)]:::store
+        end
+        subgraph S2 ["2. Processing & Routing"]
+            direction TB
+            CLEAN[Text Normalization]:::base --> BLIND[(Blinded Master Sheet)]:::store
+            CLEAN --> VEC[In-Memory Dense Vectors]:::base
+        end
+        RAW --> CLEAN
     end
 
-    subgraph Evaluation["2. Multi-Tier Evaluation Engine"]
-        C --> D[Preprocessing\nMarkdown & Formatting Stripped]
-        D --> E1[Tier 2A: Dense Embeddings\nResponse-level Vectors]
-        D --> E2[Tier 1: Checklist & Quality Rubric]
-        D --> E3[Tier 2B: Directed QCA\nStructural Harms vs Corporate Compliance]
+    %% ================= ROW 2: EVALUATION & EMPIRICAL OUTPUTS =================
+    subgraph R2 ["PHASE II: DUAL-TRACK EVALUATION & EMPIRICAL OUTPUTS"]
+        direction LR
+        subgraph S3 ["3. Dual-Track Audit Loop"]
+            direction TB
+            JDG[["Deterministic<br/> LLM-as-Judge"]]:::judge
+            HUM[Blinded Human Annotation]:::human
+            JDG & HUM --> ICR([ICR: Cohen's Kappa & % Agreement]):::base
+        end
+        subgraph S4 ["4. Empirical Synthesis"]
+            direction TB
+            subgraph S4_flow [" "]
+                direction LR
+                HYP[Non-parametric Hypothesis Tests<br/>Chi-Square & Kruskal-Wallis]:::out
+                DISP[Pairwise Cosine Dispersion<br/>& Centroid Variance]:::out
+            end
+            HYP & DISP --> PUB[(Publication Tables & LaTeX Artifacts)]:::out
+        end
     end
 
-    subgraph CrossAudit["3. Automated Judge & Verification"]
-        E2 --> F[LLM-as-a-Judge\nDeterministic Temp=0 Audit]
-        E3 --> F
-        D --> G[Blinded Human Primary Coding]
-        F & G --> H[Inter-Coder Reliability Engine\nCohen's Kappa & Percent Agreement]
-    end
+    %% ================= INTER-PHASE DATA BUS (ZERO CROSSING) =================
+    %% Left Bus: Blinded data flows into Dual-Track Audit
+    BLIND ==>|Desensitized Evaluation Batch| JDG & HUM
+    
+    %% Middle-Horizontal Link: ICR results feed directly into Hypothesis Tests
+    ICR -->|Adjudicated Metric Labels| HYP
 
-    subgraph Analytics["4. Statistical Synthesis"]
-        E1 --> I[Pairwise Cosine Dispersion & Centroid Variance]
-        H --> J[Non-parametric Hypothesis Tests\nPearson Chi-Square & Kruskal-Wallis]
-        I & J --> K[LaTeX Tables & Publication Figures]
-    end
+    %% Right-Vertical Drop: In-memory vectors drop straight into Dispersion
+    VEC -.->|Dynamic Extraction| DISP
+
+    %% Bounding Box Styles
+    style R1 fill:#f8fafc,stroke:#64748b,stroke-dasharray: 4 4;
+    style R2 fill:#f8fafc,stroke:#0284c7,stroke-dasharray: 4 4;
+    style S4_flow fill:transparent,stroke:none;
 ```
 
 ### 🔄 End-to-End Data Lifecycle & Provenance
@@ -302,3 +389,9 @@ If you reference this dataset, codebase, or theoretical framework in your resear
   month   = {September}
 }
 ```
+
+---
+
+## GIA Disclosure
+
+Parts of this document were drafted with the help of an AI assistant and then reviewed/edited by the author. The AI was guided by the repository’s source and project context; nonetheless, technical accuracy, compliance, and suitability for your specific environment should be independently verified before use in production.
