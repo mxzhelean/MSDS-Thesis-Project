@@ -24,7 +24,9 @@ The experimental data evolves through five controlled, append-only stages:
 
 1. **Raw Capture (`data/raw/{batch}/`)**: Stateless JSONL outputs captured directly from commercial model APIs (GPT, Claude, Gemini) with exact prompt templates, token usage, and latency metadata.
 
-2. **Blinded Annotation (`data/annotations/{batch}/`)**: Automated preprocessing strips formatting artifacts, shuffles response order, and assigns cryptographic `blind_id` keys (with the unblinding lookup `*_master.csv` isolated and gitignored). Both human coders and the deterministic LLM judge independently evaluate the desensitized `{batch}_blind.csv`.
+2. **Blinded Annotation (`data/annotations/{batch}/`)**: 
+    - Automated preprocessing strips formatting artifacts, shuffles response order, and assigns cryptographic `blind_id` keys (with `*_master.csv` isolated and gitignored). While the deterministic LLM judge evaluates 100% of `{batch}_blind.csv` ($N=300$),  
+    - `src/preprocessing/sample_human_audit.py` extracts a balanced, stratified subsample ($n=72$, 12 per Model $\times$ Task cell) into `{batch}_human_subsample.csv` for human expert audit without breaking blinding.
 
 3. **Processed Analytics (`data/processed/{batch}/`)**: Automated lexical/embedding pipelines (`quant_metrics.py`), unblinded adjudication scripts (`analyze_llm_judge.py`), and visualization scripts (`plot_metrics.py`) output sample-level metrics, inter-rater reliability ($\kappa$), pairwise cosine dispersion, QCA categorical tallies, and publication-ready summary figures directly into `data/processed/{batch}/`.
 
@@ -119,9 +121,10 @@ When annotators evaluate the blind sheet, they only complete the column family c
 
 ## Part 3: Blinding, De-identification & Unblinding Protocols
 
-- **De-identification Mechanism**: Model metadata (`model_id`, `sample_id`, `iteration`, and prompt configurations) are decoupled from generated texts by `src/preprocessing/export_annotations.py` and mapped to a deterministic, randomized `blind_id` (`BLIND_XXX`), producing a clean `{batch}_blind.csv` evaluation sheet.
+- **De-identification Mechanism**: Model metadata (`model_id`, `sample_id`, `iteration`, and prompt configurations) are decoupled from generated texts by `src/preprocessing/export_annotations.py` and mapped to a deterministic, randomized `blind_id` (`BLIND_XXX`), producing `{batch}_blind.csv`.
+- **Stratified Human Subsampling**: To make human audit feasible without sacrificing validity, `src/preprocessing/sample_human_audit.py` samples proportionally from local `*_master.csv` (12 items per Model $\times$ Task cell) to output `{batch}_human_subsample.csv`. All model identification columns are stripped so annotators evaluate blind text only.
 - **Git Hygiene**: The reverse lookup key file (`data/annotations/**/*_master.csv`) maps `blind_id` back to model identities and MUST NEVER be opened during manual coding or committed to version control (strictly excluded via `.gitignore`).
-- **Unblinding Protocol**: Downstream analysis (`src/analytics/analyze_llm_judge.py`) only merges `blind_id` back to model identities via `{batch}_master.csv` after annotation batches reach completion and pass completeness assertions.
+- **Unblinding Protocol**: Downstream analysis (`src/analytics/analyze_llm_judge.py`) merges `blind_id` back to model identities via `{batch}_master.csv` only after annotation batches reach completion and pass verification assertions.
 
 ---
 
@@ -141,8 +144,9 @@ data/
 ├── annotations/                                # Stage 2: Blinded coding & LLM-as-a-Judge sheets
 │   ├── schema_template.csv                     # Reference codebook_v1.2 column schema
 │   └── {batch}/
-│       ├── {batch}_blind.csv                   # Desensitized evaluation input (no model labels)
-│       ├── {batch}_llm_judge.csv               # Deterministic LLM judge audit scores
+│       ├── {batch}_blind.csv                   # Full desensitized evaluation input (N=300)
+│       ├── {batch}_llm_judge.csv               # Deterministic LLM judge audit scores (100% coverage)
+│       ├── {batch}_human_subsample.csv         # Stratified human audit subsample (n=72, 12 per cell)
 │       └── {batch}_master.csv                  # 🔴TBD-[GITIGNORED] Unblinding lookup table
 └── processed/                                  # Stage 3: Final metrics, unblinded tables & figures
     └── {batch}/

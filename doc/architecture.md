@@ -17,12 +17,19 @@ MSDS-Thesis-Project/
 │   ├── raw/                       # Append-only stateless API raw JSONL payloads
 │   │   ├── pilot_n15/             # Current N=15 batch validation (90 responses)
 │   │   └── full_n50/              # Full N=50 production run (300 responses)
-│   ├── processed/                 # Cleaned, Markdown-stripped texts & word-count metadata
-│   └── annotations/               # Blinded coding sheets (Human Primary + LLM Cross-Audit)
+│   ├── annotations/                           # Stage 2: Desensitized evaluation sheets
+│   │   └── {batch}/
+│   │       ├── {batch}_blind.csv              # Full corpus evaluation sheet (N=300)
+│   │       ├── {batch}_llm_judge.csv          # 100% full judge audit scores
+│   │       ├── {batch}_human_subsample.csv    # Stratified validation subsample (n=72, 12/cell)
+│   │       └── {batch}_master.csv             # [GITIGNORED] Cryptographic unblinding key
+│   └── processed/                             # Stage 3: Aggregated metrics & publication outputs
 │
 ├── src/                           # Computational pipeline & empirical scripts
 │   ├── api_execution/             # Automated stateless zero-shot API callers
-│   ├── preprocessing/             # Markdown strippers & text normalization
+│   ├── preprocessing/                         # Text normalization & annotation splitting
+│   │   ├── export_annotations.py              # Strips markdown, randomizes blind_id, generates master key
+│   │   └── sample_human_audit.py              # Balanced stratified sampling (Model x Task) for human audit
 │   ├── cross_audit/               # Deterministic (temp=0) LLM-as-a-Judge audit scripts
 │   └── analytics/                 # Cosine distance/centroid variance (Tier 2A), QCA chi-square/KW & ICR (Tier 2B)
 │

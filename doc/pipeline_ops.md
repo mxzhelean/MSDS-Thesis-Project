@@ -30,6 +30,8 @@ Here is the complete placeholder markdown for `docs/PIPELINE_OPS.md`. It incorpo
 * **Zero Intervention Baseline**: No persona steering, no few-shot prompting, and no search grounding or external retrieval tools enabled.
 * **Deterministic Evaluation**: LLM-as-a-Judge operations strictly enforce `temperature = 0.0` with locked schema parsing.
 * **Session Orthogonality**: Zero context retention between API calls. Each invocation is an independent, single-turn transaction.
+* **Dual-Track Sampling & Power**: The deterministic LLM judge evaluates 100% of samples ($N=300$) to retain full statistical power for hypothesis testing. Human validation is conducted on a stratified random subsample ($n=72$, 24% of corpus; 12 samples per Model $\times$ Task stratum) to establish Inter-Rater Reliability (IRR).
+* **Differential Bias Safeguard**: Sampling is stratified by Model $\times$ Task to verify whether LLM judge agreement rates differ across foundation model providers.
 
 ---
 
@@ -188,11 +190,11 @@ Every payload recorded to `data/raw/` maintains an immutable audit trace adherin
   * Model Gamma: `0.0%`
 * **Topic Set Size ($k_i$) Variance**: Observed range between 5 and 6 distinct research questions per generation.
 
-### 5.2 Full Execution Target Checklist ($N=50$)
+### 5.2 Full Execution Target Checklist ($N=50$ / $N=300$ Total)
 
-<!-- * [ ] Complete automated Tier 2A semantic dispersion pipeline (`src/analytics/dispersion.py`). -->
-* [ ] Freeze comparative model snapshots and archive configuration credentials.
-* [ ] Run full corpus generation across 3 models ($N=50$, total 300 runs).
-* [ ] Run automated judge evaluation against frozen `codebook_v2.0.md`.
-* [ ] Compute Inter-Coder Reliability (Cohen's $\kappa$) against blinded human baseline.
-* [ ] Export LaTeX-formatted statistical tables to `thesis/tables/`.
+- [x] Complete automated Tier 2A semantic dispersion pipeline (`src/analytics/quant_metrics.py`).
+- [x] Freeze comparative model snapshots and execute full corpus generation ($N=300$).
+- [x] Run automated judge evaluation across 100% of outputs (`data/annotations/full_n50/full_n50_llm_judge.csv`).
+- [x] Run `src/preprocessing/sample_human_audit.py` to extract balanced $n=72$ validation set (`full_n50_human_subsample.csv`).
+- [ ] Compute Inter-Coder Reliability (Cohen's $\kappa$, Gwet's AC1, Weighted $\kappa_w$, and cross-model bias $\Delta$) on the human-LLM overlap set.
+- [ ] Run non-parametric hypothesis tests (GLM/$\chi^2$, Kruskal-Wallis, Bootstrap CIs) and export LaTeX tables to `thesis/tables/`.

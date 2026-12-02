@@ -73,7 +73,7 @@ timeline
 | :--- | :--- | :---: | :--- |
 | __Nov 22__ | Pipeline setup report & pilot evaluation | ✅ Completed | `scripts/pipeline/`, pilot metric report |
 | __Nov 25__ | Revised draft with 15–20 data examples | ✅ Completed | Chapter 2–3 draft, pivot sample charts |
-| __Nov 29__ | Full pipeline execution & corpus results | 🔄 In Progress | Statistical outputs, table placeholders |
+| __Nov 29__ | Full pipeline execution & corpus results | ✅ Completed | Statistical outputs, table placeholders |
 | __Dec 01__ | Results chapter draft | 🔄 In Progress | Draft Chapter 4 (Results) |
 | __Dec 04__ | Full-picture draft submission | ⏳ Queued | Submission to Advisory Board |
 | __Dec 06__ | Presentation outline & code freeze | ⏳ Queued | Public reproducible release |
@@ -95,7 +95,7 @@ To ensure measurement reliability without manual subjective bias, data collectio
 
 - __Deterministic Judge Protocol:__ The automated evaluator executes zero-temperature assessments against structured rubric schemas, decoupling core scientific accuracy gates (`c1`, `c2`, `c3`, `c5`) from non-veto stylistic terminology (`c4`) to eliminate drift across batch runs.
 
-- __Dual-Track Verification:__ Blinded primary human annotations are cross-evaluated against the LLM judge to track Cohen's $\kappa$ agreement metrics directly before downstream statistical testing.
+- __Dual-Track Verification:__ The deterministic LLM judge evaluates 100% of generated responses ($N=300$) to maximize statistical power. A *balanced, stratified random subsample* ($n=72$, 24% across 6 Model $\times$ Task strata) is blinded and annotated by human experts to benchmark Inter-Rater Reliability (Cohen's $\kappa$, Gwet's AC1) and audit systematic evaluation bias before downstream synthesis.
 
 - __Tidy Provenance & Cryptographic Blinding__: Data flows through a namespaced master wide schema (`t1_*` vs. `t2_*`) with random SHA-based key mapping, preventing evaluation leakage and ensuring end-to-end data provenance from raw JSONL payloads to publication tables.
 
@@ -175,9 +175,9 @@ flowchart TB
         direction LR
         subgraph S3 ["3. Dual-Track Audit Loop"]
             direction TB
-            JDG[["Deterministic<br/> LLM-as-Judge"]]:::judge
-            HUM[Blinded Human Annotation]:::human
-            JDG & HUM --> ICR([ICR: Cohen's Kappa & % Agreement]):::base
+            JDG[["Deterministic<br/>LLM-as-a-Judge<br/>(100% Coverage, N=300)"]]:::judge
+            HUM["Blinded Human Validation<br/>(Stratified Subsample, n=72)"]:::human
+            JDG & HUM --> ICR([ICR & Bias Diagnostics<br/>Cohen's Kappa & Gwet's AC1]):::base
         end
         subgraph S4 ["4. Empirical Synthesis"]
             direction TB
@@ -217,8 +217,9 @@ To guarantee verifiable research auditability and prevent data leakage, each pip
 │ 1. Stateless API Execution      │  ───► │ data/raw/{batch}/*.jsonl (Stateless payloads & token metrics)│
 │ 2. Blind Desensitization Engine │  ───► │ data/annotations/{batch}/{batch}_blind.csv (Desensitized)   │
 │                                 │       │ └── data/annotations/{batch}/{batch}_master.csv [GITIGNORED]│
-│ 3. Dual-Track Blind Evaluation  │  ───► │ data/annotations/{batch}/{batch}_llm_judge.csv (Deterministic)│
-│                                 │       │ └── data/annotations/{batch}/{batch}_human_primary.csv      │
+│ 3. Dual-Track Blind Evaluation  │  ───► │ data/annotations/{batch}/{batch}_llm_judge.csv (Full N=300) │
+│    (sample_human_audit.py)      │       │ └── data/annotations/{batch}/{batch}_human_subsample.csv    │
+│                                 │       │     (Stratified n=72 balanced subsample, 12 per cell)       │
 │ 4. Lexical & In-Memory Vectors  │  ───► │ In-memory sentence embeddings (No raw vector blobs on disk) │
 │    (quant_metrics.py)           │       │ ├── data/processed/{batch}/{batch}_sample_metrics.csv       │
 │                                 │       │ ├── data/processed/{batch}/{batch}_group_summary.csv        │
