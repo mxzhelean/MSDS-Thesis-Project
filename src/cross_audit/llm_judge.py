@@ -239,7 +239,9 @@ def run_llm_judge(
     output_csv: str | Path = "data/annotations/pilot_n15/pilot_n15_llm_judge.csv",
     config_path: str | Path = "configs/judge_config.yaml",
     judge_key: str | None = None,
-) -> pd.DataFrame:
+    limit: int | None = None,
+) -> pd.DataFrame:    
+    # Load configuration and validate paths
     with open(config_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
@@ -281,6 +283,7 @@ def run_llm_judge(
     req_delay = settings.get("request_delay_sec", 0.5)
 
     results: List[Dict[str, Any]] = []
+    newly_judged = 0
 
     for idx, row in blind_df.iterrows():
         blind_id = row["blind_id"]
@@ -290,6 +293,10 @@ def run_llm_judge(
             results.append(completed_map[blind_id])
             continue
 
+        if limit is not None and newly_judged >= limit:
+            logger.info("Reached --limit=%d new items for this run. Stopping early.", limit)
+            break    
+        
         logger.info("[%d/%d] Judging %s (%s) with %s...", idx + 1, len(blind_df), blind_id, task_id, judge_cfg["model_id"])
         user_prompt = build_user_prompt(blind_id, task_id, row["raw_output"])
 
@@ -359,6 +366,7 @@ def run_llm_judge(
                     time.sleep(retry_delay * attempt)
 
         results.append(record)
+        newly_judged += 1
         # Incremental checkpoint save after every item
         pd.DataFrame(results).to_csv(out_path, index=False, encoding="utf-8-sig")
         time.sleep(req_delay)
@@ -374,6 +382,7 @@ if __name__ == "__main__":
     parser.add_argument("--output-csv", type=str, default="data/annotations/pilot_n15/pilot_n15_llm_judge.csv")
     parser.add_argument("--config", type=str, default="configs/judge_config.yaml")
     parser.add_argument("--judge-model", type=str, default=None, help="Key from judges in judge_config.yaml")
+    parser.add_argument("--limit", type=int, default=None, help="Maximum number of items to process")
     args = parser.parse_args()
 
     run_llm_judge(
@@ -381,4 +390,5 @@ if __name__ == "__main__":
         output_csv=args.output_csv,
         config_path=args.config,
         judge_key=args.judge_model,
+        limit=args.limit,
     )
