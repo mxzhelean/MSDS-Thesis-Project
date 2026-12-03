@@ -1,5 +1,5 @@
 # Thesis Progress Briefing
-> Empirical Audit of LLM Pedagogical Quality & Epistemic Homogenization ($N = 300$)  
+ 
 > **Audit Scope:** 3 Frontier/Lightweight Models (`claude-haiku-4-5`, `gemini-3.5-flash-lite`, `gpt-6-luna`) $\times$ 2 Pedagogical Tasks $\times$ 50 Iterations ($N = 300$ total responses; $n = 72$ stratified human blind-coded calibration subsample).
 
 ---
