@@ -4,14 +4,26 @@
 
 \chapter{Discussion and Limitations}
 % ------------------------------------------------------------
-\section{Interpretation of Task 1 Findings}
-Pedagogical flexibility in routine concept explanation demonstrates that LLMs can safely deliver varied analogies without risking domain accuracy in objective GTA tasks.
+\section{Interpretation of Task 1 Findings: The Accuracy--Variety Trade-Off and Spurious Diversity}
+\label{sec:disc_task1}
 
-\section{Interpretation of Task 2 Findings}
-Pronounced semantic collapse in open-ended scoping highlights the risk of monocultural reinforcement, where models substitute open ideation with dominant baseline narratives.
+Contrary to optimistic assumptions that generative AI effortlessly tailors routine STEM explanations to diverse learners, our empirical audit reveals a sharp tension between factual fidelity and pedagogical variety. In objective concept explanation (Task~1), default model configurations rarely achieve \textit{Pluralistic Cognitive Scaffolding} (high accuracy paired with rich metaphorical variety). Instead, commercial models bifurcate into two distinct pedagogical failure modes. Conservative models prioritize algorithmic accuracy at the expense of instructional flexibility, collapsing into rigid textbook templates or single dominant tropes (such as the ubiquitous neighborhood metaphor). Conversely, models exhibiting high surface domain dispersion frequently achieve this variety through conceptual hallucinations---such as mischaracterizing non-parametric lazy learning as iterative weight training. Once these invalid outputs are filtered out by the Tier~1 validity gate, apparent pedagogical creativity collapses into \textit{spurious diversity}. 
 
-\section{Cross-Architecture and Cross-Task Patterns}
-Commercial models exhibit convergent epistemic defaults across providers, indicating shared training corpus biases.
+\textbf{Pedagogical Implication:} In routine concept tutoring, instructors and Graduate Teaching Assistants (GTAs) cannot rely on unassisted commercial LLMs to spontaneously generate accurate, multi-perspective explanations. Effective classroom integration requires a two-step workflow: first anchoring model outputs within strict factual guardrails, and subsequently using explicit instructional prompts to request verified, culturally varied analogies for diverse student cohorts.
+
+\section{Interpretation of Task 2 Findings: The Fluency Trap and Epistemic Enclosure}
+\label{sec:disc_task2}
+
+In open-ended research mentorship (Task~2), our findings expose a far more insidious risk than factual error: \textit{epistemic enclosure masked by high academic fluency}. When evaluated against conventional scholarly criteria---such as problem focus, ethical tension articulation, and methodological feasibility---commercial models perform remarkably well, producing polished, high-scoring project outlines. Moreover, elevated lexical richness and moderate embedding distances create a deceptive surface impression of open-ended brainstorming. However, Directed Qualitative Content Analysis penetrates this rhetorical polish to reveal that over $90\%$ of generated research directions converge on a narrow band of dominant Western technical-governance tropes (e.g., algorithmic fairness metrics, transparency, and institutional compliance), while systematically marginalizing non-dominant lived experiences and structural power critiques.
+
+\textbf{Pedagogical Implication:} By operationalizing \cite{Warren2020}'s principles of \textit{Multiplicity} and \textit{Horizontality}, these results demonstrate that unassisted LLMs act as \textit{epistemic standardizing engines} \cite{Santos2014, Ashkinaze2025}. Because default outputs sound authoritative and academically rigorous, students are unlikely to recognize what perspectives are missing. Left unchecked, AI-assisted ideation risks quietly narrowing students' intellectual horizons during critical early stages of inquiry, necessitating deliberate counter-hegemonic prompting and active instructor intervention to reintroduce marginalized epistemologies.
+
+\section{Cross-Architecture and Cross-Task Patterns: Convergent Defaults and Task-Anchored Behavior}
+\label{sec:disc_cross_patterns}
+
+Synthesizing results across providers and instructional tasks yields two overarching structural insights. First, despite distinct alignment philosophies and post-training pipelines across OpenAI, Anthropic, and Google, all three commercial ecosystems converge toward remarkably similar epistemic defaults. While individual models vary in surface verbosity, lexical ornamentation, or error rates, none escape the gravitational pull of monocultural framing in default zero-shot deployment. Second, validating \cite{Jain2025}'s task-anchored framework, algorithmic homogenization is not static; rather, it dynamically mutates across pedagogical boundaries. In well-defined objective tasks, homogenization manifests overtly as structural and metaphorical template rigidity; in ill-defined subjective tasks, it shifts into covert ideological and epistemological enclosure beneath surface topical permutation.
+
+\textbf{Institutional and Governance Implication:} For higher education institutions deploying campus-wide AI portals (such as TerrierGPT), simply offering students a menu of competing commercial models is insufficient to guarantee intellectual pluralism. Because epistemic enclosure is an industry-wide baseline property rather than an isolated vendor quirk, institutional AI governance must move beyond model selection toward pedagogical infrastructure design---embedding perspective-diversifying system prompts, critical AI literacy training, and human-in-the-loop mentorship checkpoints directly into teaching workflows.
 
 \section{Relation to Prior Literature}
 Integrates results with \cite{Ashkinaze2025}, \cite{Bender2021}, \cite{Warren2020}, and \cite{Santos2014}.
