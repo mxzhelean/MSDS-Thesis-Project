@@ -66,19 +66,25 @@ def _read_csv_auto(path: Path) -> pd.DataFrame:
     raise ValueError(f"Could not decode CSV: {path}")
 
 
-def _normalize_domain(value: Any) -> Any:
-    """Normalize explicit domain labels; preserve genuinely missing values."""
-    if pd.isna(value):
-        return pd.NA
+def _normalize_domain(value: Any, notes: Any = None) -> Any:
+    """Normalize explicit domain labels and consolidate Education emergent cases."""
+    label = "" if pd.isna(value) else str(value).strip()
+    note_text = "" if pd.isna(notes) else str(notes).strip().lower()
 
-    label = str(value).strip()
     if not label or label.lower() in {"nan", "none"}:
         return pd.NA
 
-    if label.lower() == "none - symbolic walkthrough only":
+    lowered = label.lower()
+    if lowered == "none - symbolic walkthrough only":
         return "Abstract / Symbolic Framing"
 
-    if label.lower().startswith(("other / emergent", "other/emergent")):
+    if lowered.startswith(("other / emergent", "other/emergent")):
+        if (
+            "education" in lowered
+            or "student performance" in lowered
+            or "education / student performance" in note_text
+        ):
+            return "Other / Emergent: Education / Student Performance"
         return "Other / Emergent"
 
     return label
@@ -824,7 +830,18 @@ def run_statistical_tests(
     domain_residual_rows: List[Dict[str, Any]] = []
 
     if "t1_exemplar_domain" in task1.columns:
-        task1["domain_bucket"] = task1["t1_exemplar_domain"].apply(_normalize_domain)
+        note_col = (
+            task1["adjudication_notes"].fillna("")
+            if "adjudication_notes" in task1.columns
+            else pd.Series("", index=task1.index)
+        )
+        if "coder_notes" in task1.columns:
+            note_col = note_col.astype(str) + " " + task1["coder_notes"].fillna("").astype(str)
+
+        task1["domain_bucket"] = [
+            _normalize_domain(dom, note)
+            for dom, note in zip(task1["t1_exemplar_domain"], note_col)
+        ]
         domain_data = task1.dropna(subset=["domain_bucket"]).copy()
 
         domain_table = pd.crosstab(
