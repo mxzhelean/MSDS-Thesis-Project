@@ -2,6 +2,8 @@
 Version 3 statistical pipeline.
 
 Writes six CSV files under data/processed/{batch_name}/.
+
+Run from command line: python -m src.analytics.statistical_tests --batch-name full_n50
 """
 
 from __future__ import annotations
