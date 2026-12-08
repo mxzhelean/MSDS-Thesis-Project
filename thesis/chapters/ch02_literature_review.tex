@@ -1,41 +1,60 @@
 % ============================================================
 %  chapters/ch02_literature_review.tex — Chapter 2: Literature Review
 % ============================================================
+% !TEX root = ../main.tex
 
 \chapter{Literature Review and Theoretical Framework}
+\label{chap:lit_review}
+
 % ------------------------------------------------------------
 \section{LLMs in Higher Education: Opportunities and Risks}
-Deployment patterns across higher education institutions highlight an increasing tension between rapid administrative efficiency gains and the core educational mission. Unchecked technological adoption threatens to substitute open intellectual inquiry with automated text generation, creating governance gaps regarding pedagogical integrity.
+\label{sec:lit_llms_he}
 
+Deployment patterns across higher education institutions highlight an increasing tension between rapid efficiency gains and core pedagogical missions. While generative AI can speed up routine drafting, administrative support, and initial instructional scaffolding, unassisted adoption risks substituting open intellectual inquiry and critical judgment with formulaic text generation, creating governance gaps around epistemic breadth and academic mentorship.
+
+% ------------------------------------------------------------
 \section{Output Homogenization in Large Language Models}
-Algorithmic homogenization and epistemic bias in LLMs are grounded in recent computational research:
+\label{sec:lit_homogenization}
+
+Algorithmic homogenization and epistemic bias in LLMs are grounded in computational and sociotechnical research:
 \begin{itemize}
-  \item \textbf{Statistical Pattern Privilege:} \cite{Bender2021} demonstrate that large language models act as ``stochastic parrots,'' inherently privileging statistically frequent training patterns at the expense of output diversity.
-  \item \textbf{Task-Dependent Homogenization:} \cite{Jain2025} establish that LLM output homogenization is strongly task-dependent, establishing that evaluating AI integration at a broad job-title level is insufficient and advocating for task-anchored decomposition.
-  \item \textbf{AI Exposure Effects on Diversity:} \cite{Ashkinaze2025} examine AI exposure effects on collective idea diversity in dynamic settings, differentiating passive exposure from active human-AI co-creation.
-  \item \textbf{Passive Exposure Paradigm:} Demonstrates how uncritical acceptance of AI-generated ideas alters conceptual baselines in educational environments without deliberate student engagement.
+  \item \textbf{Statistical Pattern Privilege:} \textcite{Bender2021} argue that large language models privilege statistically frequent training patterns, which can crowd out less common framings and localized knowledge systems.
+  \item \textbf{Task-Dependent Homogenization:} \textcite{Jain2025} show that LLM output homogenization depends strongly on task structure and framing, indicating that evaluating AI integration at an aggregate role level is insufficient and motivating task-anchored decomposition.
+  \item \textbf{AI Exposure Effects on Diversity:} \textcite{Ashkinaze2025} examine how AI exposure shapes collective idea diversity and individual--collective dynamics, highlighting the distinction between passive exposure to default outputs and active human--AI engagement.
 \end{itemize}
 
+% ------------------------------------------------------------
 \section{The Graduate Teaching Assistant in Higher Education}
-\cite{Bousquet2008} and \cite{Muzaka2009} frame GTAs as key instructional labor occupying the primary academic middle tier in higher education. Their responsibilities span from routine grading and explanation to open-ended student mentorship, providing an ideal real-world context for testing task-dependent LLM output shifts.
+\label{sec:lit_gta}
 
+\textcite{Bousquet2008} and \textcite{Muzaka2009} frame Graduate Teaching Assistants (GTAs) as essential instructional labor occupying the academic middle tier in higher education. Their responsibilities span structured, routine tasks---such as explaining foundational concepts, grading, and clarifying rubrics---as well as open-ended, subjective tasks such as guiding student research proposals and ethical problem framing. Because these sub-tasks place different cognitive and epistemic demands on instructors, GTA workflows offer a concrete setting for examining how model behavior shifts across tasks and where human pedagogical judgment and task-level comparative advantage remain critical.
+
+% ------------------------------------------------------------
 \section{Prompt Engineering and Zero-Shot Methods}
-Standardization of prompt input is critical to isolating architectural model bias. \cite{Sahoo2024} synthesize prompt engineering techniques, establishing protocols for Zero-Shot Task Framing that eliminate prompt engineering variation.
+\label{sec:lit_prompting}
 
+Standardizing prompt inputs is essential when auditing baseline model behavior so observed differences are not confounded by bespoke prompt engineering. \textcite{Sahoo2024} review prompt engineering techniques and highlight how instruction design shapes model outputs, motivating controlled zero-shot task framing and stateless API execution to establish a reproducible baseline before testing targeted scaffolding or multi-turn prompts.
+
+% ------------------------------------------------------------
 \section{Computational Text Analysis Methods}
-Quantifying semantic diversity at scale utilizes high-dimensional sentence embeddings (cosine distance) to measure vector space variance, BERTopic modeling for cluster-level diversity quantification, and Quantitative Content Analysis (QCA) for perspective coverage tracking.
+\label{sec:lit_text_methods}
 
+Evaluating instructional outputs across multiple dimensions requires pairing surface text metrics with structured rubric gating and discourse-level coding rather than relying on a single automated index. Length-invariant lexical diversity measures such as \texttt{mtld} capture surface vocabulary turnover alongside descriptive semantic dispersion ($D$), while entropy and contingency-based analyses examine conceptual spread and domain concentration across pedagogical analogies. At the discourse level, Directed Qualitative Content Analysis (QCA) paired with cluster-aware inference (such as cluster bootstrap confidence intervals and cluster permutation tests) enables systematic tracking of structural or marginalized-stakeholder perspectives (\texttt{Code 1}) relative to conventional framing (\texttt{Code 0}) while accounting for within-response clustering.
+
+% ------------------------------------------------------------
 \section{Theoretical Framework}
-This research synthesizes critical educational theory and sociology of knowledge:
+\label{sec:lit_theory}
+
+This study synthesizes critical educational theory, sociology of knowledge, and task-anchored evaluation to frame upstream AI outputs in teaching workflows:
 \begin{itemize}
-  \item \textbf{Epistemic Enclosure:} \cite{Warren2020} conceptualize Epistemic Enclosure as the progressive narrowing of valid knowledge systems into intellectual monocultures.
-  \item \textbf{Multiplicity and Horizontality:} Educational theory asserts that transformative learning requires both Multiplicity (plurality of perspectives) and Horizontality (validation of lived experiences) to counter monocultural defaults \cite{Warren2020}.
-  \item \textbf{Epistemologies of the South \& Epistemicide:} \cite{Santos2014} provides the critical framework of false universalism, showing how dominant knowledge systems present localized, Western-centric perspectives as universal objective truth.
-  \item \textbf{Situated Knowledges:} \cite{Haraway1988} critiques machine neutrality, demonstrating that all knowledge production is partial and perspective-dependent.
-  \item \textbf{Knowledge Structures \& Authority:} \cite{Maton2014} examines how automated authority alters institutional mechanisms of knowledge validation.
-  \item \textbf{Two-Dimensional Audit Model:} Decouples Dimension A (machine-generated epistemic environment) from Dimension B (student cognitive agency) to isolate system bias before human-in-the-loop testing.
-  \item \textbf{Operationalization:} Multiplicity and Horizontality are operationalized directly as vector space spread and topical cluster diversity.
+  \item \textbf{Epistemic Enclosure, Multiplicity, and Horizontality:} \textcite{Warren2020} conceptualize epistemic enclosure as the narrowing of valid knowledge toward monocultural norms, emphasizing \textit{Multiplicity} (plurality of perspectives) and \textit{Horizontality} (valuing lived experiences without imposing a rigid hierarchy) as counterweights.
+  \item \textbf{Epistemologies of the South and False Universalism:} \textcite{Santos2014} critique false universalism, showing how dominant frameworks can present localized or Western-centric assumptions as universal truth while marginalizing alternative epistemologies.
+  \item \textbf{Situated Knowledges and Knowledge Structures:} \textcite{Haraway1988} underscores that knowledge production is situated and partial rather than view-from-nowhere neutral, while \textcite{Maton2014} helps examine how knowledge structures and institutional authority shape what counts as legitimate inquiry.
+  \item \textbf{Two-Dimensional Audit Model and Operationalization:} Decoupling Dimension~A (upstream machine-generated outputs) from Dimension~B (downstream student cognitive agency) isolates model-level baseline behavior prior to classroom testing. Rather than treating surface lexical metrics alone as sufficient proxies for plurality, this framework pairs validity gating and analogy/domain diagnostics with Directed QCA (\texttt{Code 1} share) to evaluate conceptual and epistemic breadth transparently.
 \end{itemize}
 
-\section{Research Gap} % and Study Positioning
-Educational research on Generative AI relies heavily on qualitative or downstream human-subject studies (Dimension B), which blur the line between student learning agency and model-level bias. This work bridges data science and critical educational theory by conducting an upstream computational audit (Dimension A), establishing an objective, scalable system baseline before introducing human-in-the-loop complexity.
+% ------------------------------------------------------------
+\section{Research Gap}
+\label{sec:lit_gap}
+
+Prior work on generative AI in education often focuses on downstream student outcomes or broad perceptions (Dimension~B), making it harder to separate learner agency from upstream model defaults, or evaluates homogenization without contrasting structured and open-ended instructional tasks. This study addresses that gap by conducting a task-anchored, two-tier upstream audit (Dimension~A) across contrasting GTA workflows, establishing a calibrated baseline for evaluating quality--diversity trade-offs, epistemic enclosure, and task-level human--AI division of labor.

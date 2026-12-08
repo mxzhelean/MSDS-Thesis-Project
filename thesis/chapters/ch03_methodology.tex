@@ -4,48 +4,56 @@
 
 
 \chapter{Methodology}
+\label{ch:methodology}
 % ------------------------------------------------------------
 \section{Research Design Overview}
+\label{sec:research_design}
 
 \subsection{Two-Tier Evaluation Framework}
-Critical educational theory cautions that monocultural defaults in pedagogical technologies threaten transformative learning by inducing epistemic enclosure (\cite{Warren2020}). This chapter establishes a reproducible quantitative framework to audit large language models as standardizing engines in higher education. Rigorous evaluation must first decouple the machine-generated epistemic environment \cite{Santos2014} from downstream student cognitive agency. Measuring human learning outcomes without first auditing the underlying system artifact introduces severe confounding variables. To isolate default model behavior, this study employs repeated, stateless, zero-memory API sampling across standardized instructional prompts. Holding prompts invariant and excluding external personas or prompt-engineering interventions exposes the intrinsic output distributions encountered by unassisted students. 
+\label{subsec:two_tier_framework}
+Critical educational theory cautions that monocultural defaults in pedagogical technologies threaten transformative learning by inducing epistemic enclosure (\cite{Warren2020}). This chapter establishes a reproducible quantitative framework to audit large language models as standardizing engines in higher education. Rigorous evaluation must first decouple the machine-generated epistemic environment from downstream student cognitive agency (\cite{Santos2014}). Measuring human learning outcomes without first auditing the underlying system artifact introduces severe confounding variables. To isolate default model behavior, this study employs repeated, stateless, zero-memory API sampling across standardized instructional prompts. Holding prompts invariant and excluding external personas or prompt-engineering interventions captures the intrinsic output distributions encountered by unassisted students. 
 
 Furthermore, this system audit is contextualized within the instructional workflows of Graduate Teaching Assistants (GTAs). As the primary academic middle tier, GTAs manage duties spanning from routine, objective concept explanations to subjective, open-ended project mentorship (\cite{Bousquet2008, Muzaka2009}). Output homogenization is strictly task-dependent (\cite{Jain2025}). Evaluating AI integration at a broad job-title level therefore obscures dynamic behavioral shifts across distinct classroom tasks. A task-anchored decomposition is thus required to test how the AI knowledge environment shifts across different instructional categories. Ultimately, this design provides an essential prerequisite benchmark for auditing systemic model bias before introducing human-in-the-loop classroom complexity.
 
-The methodology integrates the individual-versus-collective evaluation tension formulated by \cite{Ashkinaze2025} with the task-anchored functional diversity framework proposed by \cite{Jain2025}, structuring the audit around a \textbf{Two-Tier Evaluation Framework}:
+The methodology integrates the individual-versus-collective evaluation tension formulated by \textcite{Ashkinaze2025} with the task-anchored functional diversity framework proposed by \textcite{Jain2025}, structuring the audit around a \textbf{Two-Tier Evaluation Framework}:
 \begin{itemize}
   \item \textbf{Tier 1 (Individual-Level Output Quality):} Evaluates single-turn responses ($N = 1$) via rubric-based, criterion-referenced scoring. The rubric translates structured qualitative judgments into discrete quantitative scores of disciplinary accuracy and logical coherence. At a foundational level, Tier~1 serves as an essential \textit{Quality Gate}, verifying that individual model outputs meet baseline pedagogical usability before broader distributional patterns are interpreted.
-  \item \textbf{Tier 2 (Collective-Level Distributional Diversity):} Evaluates the aggregate semantic breadth and perspective plurality emerging across repeated independent iterations ($N = 50$) for each model-task pair.
+  \item \textbf{Tier 2 (Collective-Level Distributional Diversity):} Evaluates the aggregate surface lexical variety, descriptive semantic spread, and perspective plurality emerging across repeated independent iterations ($n = 50$) for each model-task pair.
 \end{itemize}
 While passing single-turn quality checks confirms that an AI assistant can produce competent individual answers, it cannot reveal whether repeated interactions systematically funnel an entire cohort of students toward identical explanations or dominant narratives. Addressing this gap requires mapping core epistemological constructs onto both tiers (Section~\ref{subsec:epistemic_mapping}) and establishing why neither tier is sufficient in isolation (Section~\ref{subsec:necessity_sufficiency}).
 
 \subsection{Epistemological-to-Methodological Mapping}
 \label{subsec:epistemic_mapping}
-To bridge critical educational theory and computational measurement, this framework translates the two foundational principles articulated by \cite{Warren2020} for countering monocultural defaults---\textit{Multiplicity} and \textit{Horizontality}---into concrete operational dimensions across the two tiers:
+To bridge critical educational theory and computational measurement, this framework translates the two foundational principles articulated by \textcite{Warren2020} for countering monocultural defaults,\textit{Multiplicity} and \textit{Horizontality}, into concrete operational dimensions across the two tiers:
 
 \begin{itemize}
-  \item \textbf{Multiplicity (Plurality of Perspectives) $\rightarrow$ Tier~2 Collective Distribution:} Ontologically, \textit{Multiplicity} conceptualizes disciplinary knowledge not as a single, static canon, but as a heterogeneous ensemble of valid analytical and explanatory pathways. Because plurality cannot be observed within an isolated response ($N = 1$), it operates inherently as a \textit{collective distributional property}. Within Tier~2, \textit{Multiplicity} is captured qualitatively and structurally across repeated student queries: in objective instructional settings (Task~1: K-Nearest Neighbors explanation), it manifests as \textit{pedagogical explanatory variety}---the model's capacity to mobilize diverse everyday analogies and conceptual entry points while preserving core algorithmic accuracy; in subjective inquiry settings (Task~2: AI Ethics project scoping), it manifests as the \textit{coexistence of distinct theoretical paradigms and analytical angles}, resisting convergence onto a single statistically dominant narrative.
+  \item \textbf{Multiplicity (Plurality of Perspectives) $\rightarrow$ Tier~2 Collective Distribution:} Ontologically, \textit{Multiplicity} conceptualizes disciplinary knowledge not as a single, static canon, but as a heterogeneous ensemble of valid analytical and explanatory pathways. Because plurality cannot be observed within an isolated response ($N = 1$), it operates inherently as a \textit{collective distributional property}. 
 
-  \item \textbf{Horizontality (Validation of Lived Experiences) $\rightarrow$ Tier~1 De-Hierarchized Baseline and Tier~2B Visibility Audit:} \cite{Warren2020} critique the \textit{vertical epistemic hierarchy} embedded in conventional disciplinary standards, whereby Western-centric frameworks and canonical textbook tropes are positioned at the epistemic apex while the lived experiences of marginalized communities are treated as peripheral. Operationalizing \textit{Horizontality} requires establishing \textit{epistemic parity} through two interlocking design choices across the framework. First, within Tier~1, single-turn quality criteria are strictly bounded to core factual accuracy and methodological coherence, deliberately excluding stylistic preferences for dominant academic discourse; this prevents standardized tropes from being conflated with higher quality and preserves institutional space for non-dominant perspectives at the quality gate. Second, within Tier~2B, directed content analysis explicitly distinguishes standardized mainstream academic tropes from non-dominant perspectives rooted in concrete socio-cultural contexts and \textit{lived experiences}, auditing whether marginalized experiences receive horizontally symmetric representational weight under default model settings.
+    Within Tier~2, \textit{Multiplicity} is captured structurally across repeated student queries: in objective instructional settings (Task~1: K-Nearest Neighbors explanation), it manifests as \textit{pedagogical explanatory variety}. The model's capacity to mobilize diverse everyday analogies and conceptual entry points while preserving core algorithmic accuracy. In subjective inquiry settings (Task~2: AI Ethics project scoping), it manifests as the \textit{coexistence of distinct theoretical paradigms and analytical angles}, resisting convergence onto a single statistically dominant narrative.
+
+  \item \textbf{Horizontality (Validation of Lived Experiences) $\rightarrow$ Tier~1 De-Hierarchized Baseline and Tier~2B Visibility Audit:} \textcite{Warren2020} critique the \textit{vertical epistemic hierarchy} embedded in conventional disciplinary standards, whereby Western-centric frameworks and canonical textbook tropes are positioned at the epistemic apex while the lived experiences of marginalized communities are treated as peripheral. Operationalizing \textit{Horizontality} requires establishing \textit{epistemic parity} through two interlocking design choices across the framework. 
+  
+  First, within Tier~1, single-turn quality criteria are restricted to core factual accuracy and methodological coherence. They deliberately exclude stylistic conformity to dominant academic discourse. This prevents conformity to dominant academic framings from being conflated with higher quality and preserves space for non-dominant perspectives to pass the quality gate. Second, within Tier~2B, directed content analysis distinguishes mainstream academic framings from perspectives grounded in specific sociocultural contexts and \textit{lived experiences}. It then examines whether perspectives associated with marginalized groups receive meaningful representation under default model settings. This analysis examines whether such perspectives are routinely surfaced as legitimate sources of inquiry under default model settings, rather than remaining peripheral or exceptional.
 \end{itemize}
 
-Together, \textit{Multiplicity} and \textit{Horizontality} require an evaluation architecture capable of simultaneously safeguarding single-turn instructional validity and diagnosing collective narrative convergence, motivating the dual-tier necessity and sufficiency logic detailed below.
+Together, \textit{Multiplicity} and \textit{Horizontality} require an evaluation architecture capable of simultaneously safeguarding single-turn instructional validity and diagnosing collective narrative convergence, driving the dual-tier necessity and sufficiency logic detailed below.
 
 \subsection{Necessity and Sufficiency of the Dual-Tier Architecture}
 \label{subsec:necessity_sufficiency}
 The methodological necessity and joint sufficiency of combining Tier~1 and Tier~2 rest on three core arguments:
 
 \begin{enumerate}
-  \item \textbf{Necessity of Tier~2 (Uncovering Default Epistemic Enclosure):} Drawing on \cite{Ashkinaze2025}, high quality at the individual level frequently coexists with severe homogenization at the collective level. Under the default zero-shot sampling protocol ($N = 50$ independent iterations without synthetic personas or steering instructions, simulating unassisted students lacking prompt-engineering training), a model may consistently generate fluent, accurate, and well-structured replies that score highly in Tier~1. Yet when aggregated across the $N = 50$ distribution, those same outputs may repeatedly channel every student toward an identical pedagogical metaphor or canonical ethical framing---producing \textit{epistemic enclosure}. Relying exclusively on individual-level quality metrics would entirely obscure this collective homogenization bias.
+  \item \textbf{Necessity of Tier~2 (Uncovering Default Epistemic Enclosure):} Drawing on \textcite{Ashkinaze2025}, high quality at the individual level frequently coexists with severe homogenization at the collective level. Across the $n = 50$ independent zero-shot iterations per model-task cell, a model may consistently generate fluent, accurate, and well-structured replies that score highly in Tier~1. Yet when aggregated across the collective distribution, those same outputs may repeatedly channel every student toward an identical pedagogical metaphor or canonical ethical framing, producing \textit{epistemic enclosure}. Relying exclusively on individual-level quality metrics would entirely obscure this collective homogenization bias.
 
-  \item \textbf{Necessity of Tier~1 (Establishing a Validity Floor Against Spurious Diversity):} Conversely, evaluating collective distributional dispersion without a quality gate introduces severe validity threats. As \cite{Jain2025} emphasize in defining \textit{task-anchored functional diversity}, unconstrained textual variation detached from task validity does not constitute meaningful pluralism. Unsupervised embedding distances or topic entropy can be artificially inflated by factual hallucinations, conceptual distortions, or incoherent project suggestions, yielding \textit{spurious diversity}. Tier~1 therefore operates as an indispensable \textit{Validity Floor}: by verifying that models meet baseline standards of factual accuracy (Task~1) and academic scoping coherence (Task~2), it ensures that subsequent cross-model comparisons of \textit{Multiplicity} and \textit{Horizontality} in Tier~2 rest on a comparable, pedagogically viable foundation.
+  \item \textbf{Necessity of Tier~1 (Establishing a Validity Floor Against Spurious Diversity):} Conversely, evaluating collective distributional dispersion without a quality gate introduces severe validity threats. As \textcite{Jain2025} emphasize in defining \textit{task-anchored functional diversity}, unconstrained textual variation detached from task validity does not constitute meaningful pluralism. Surface lexical dispersion or analogy entropy can be artificially inflated by factual hallucinations, conceptual distortions, or incoherent project suggestions, yielding \textit{spurious diversity}. Tier~1 therefore operates as an indispensable \textit{Validity Floor}: by verifying that models meet baseline standards of factual accuracy (Task~1) and academic scoping coherence (Task~2), it ensures that subsequent cross-model comparisons of \textit{Multiplicity} and \textit{Horizontality} in Tier~2 rest on a comparable, pedagogically viable foundation.
 
-  \item \textbf{Joint Sufficiency:} Taken together, Tier~1 and Tier~2 form a closed analytical loop. Tier~1 locks down the single-turn pedagogical utility \textit{Floor} by filtering out invalid noise, while Tier~2 characterizes the semantic breadth and perspectival structure of the collective knowledge \textit{Distribution}. Neither layer is sufficient on its own; jointly, they provide the necessary and sufficient empirical conditions to determine whether commercial LLMs function as pluralistic cognitive scaffolds or homogenizing knowledge funnels in default classroom interactions.
+  \item \textbf{Joint Sufficiency:} Taken together, Tier~1 and Tier~2 form a closed analytical loop. Tier~1 locks down the single-turn pedagogical utility \textit{Floor} by filtering out invalid noise, while Tier~2 characterizes the surface breadth and perspectival structure of the collective knowledge \textit{Distribution}. Neither layer is sufficient on its own; jointly, they provide the necessary and sufficient empirical conditions to determine whether commercial LLMs function as pluralistic cognitive scaffolds or homogenizing knowledge funnels in default classroom interactions.
 \end{enumerate}
 
 \subsection{Chapter Roadmap and Methodological Architecture}
+\label{subsec:chapter_roadmap}
 
-Taken together, this Two-Tier Evaluation Framework translates normative pedagogical commitments into a rigorous, auditable computational workflow (illustrated in Figure~\ref{fig:method_architecture}). To operationalize this design across distinct epistemic boundary conditions, Section~3.2 anchors Graduate Teaching Assistant (GTA) tasks into objective (Category~D) and subjective (Category~E) problem spaces. Section~3.3 details the standardized zero-shot API sampling protocol ($N = 300$ stateless iterations across three frontier models) used to capture default system distributions without prompt-engineering interference. Section~3.4 introduces a dual-track preprocessing pipeline that preserves structural formatting for qualitative rubric assessment while normalizing plain text for geometric modeling. Section~3.5 defines the multi-layered metric suite—spanning Tier~1 quality floors, Tier~2A unsupervised embedding dispersion, and Tier~2B pedagogical entropy and directed QCA perspective coding—alongside a unified human-LLM cross-validation protocol. Finally, Section~3.6 outlines the parallel analytical pipeline and reproducibility safeguards governing data collection and archiving.
+Taken together, this Two-Tier Evaluation Framework translates normative pedagogical commitments into a rigorous, auditable computational workflow (illustrated in Figure~\ref{fig:method_architecture}). To operationalize this design across distinct epistemic boundary conditions, Section~\ref{sec:task_matrix} anchors Graduate Teaching Assistant (GTA) tasks into objective (Category~D) and subjective (Category~E) problem spaces. Section~\ref{sec:model_setup} details the standardized zero-shot API sampling protocol ($N = 300$ stateless iterations across three commercial lightweight models) used to capture default system distributions without prompt-engineering interference. Section~\ref{sec:preprocessing} introduces a dual-track preprocessing pipeline alongside a design-level length comparability check that governs surface lexical profiling. Section~\ref{sec:metrics} defines the multi-layered metric suite. Tier~1 assesses quality floors, while Tier 2A measures surface lexical variety and descriptive semantic spread. Tier~2B measures pedagogical analogy entropy, domain fingerprints, and perspectives through directed QCA. Together, the section also presents the LLM-as-a-Judge coding and stratified human validation protocol alongside a modular statistical inference architecture. Finally, Section~\ref{sec:pipeline_reproducibility} outlines the parallel analytical pipeline and reproducibility safeguards governing data collection and archiving.
 
 \begin{figure}[htbp]
   \centering
@@ -58,122 +66,265 @@ Taken together, this Two-Tier Evaluation Framework translates normative pedagogi
 
 % ------------------------------------------------------------
 \section{Task-Anchored Matrix Operationalization}
-Drawing upon the task taxonomy established by \cite{Jain2025}, this study operationalizes Graduate Teaching Assistant (GTA) instructional workflows across two distinct problem spaces. Rather than relying on an automated task classifier—which risks boundary ambiguity in composite pedagogical prompts—this design employs \textit{Manual Task Assignment} to anchor each experimental task directly to its underlying epistemic structure and dual-tier evaluation criteria.
+\label{sec:task_matrix}
+Drawing upon the task taxonomy established by \textcite{Jain2025}, this study operationalizes GTA instructional workflows across two distinct problem spaces. Rather than relying on an automated task classifier, which risks boundary ambiguity in composite pedagogical prompts. This design employs \textit{Manual Task Assignment} to anchor each experimental task directly to its underlying epistemic structure and dual-tier evaluation criteria.
+
+Across both tasks, prompts adopt depersonalized, task-level framing (specifying an ``introductory undergraduate'' course scope) rather than first-person role-play. This distinction is methodologically critical: unlike \textit{synthetic student personas} (which inject demographic, cultural, or cognitive traits that artificially steer diversity), anchoring course difficulty and semester scope merely establishes the realistic instructional boundary of GTA-supported courses and prevents out-of-scope outputs (e.g., doctoral-level research designs) from being spuriously penalized at the Tier~1 feasibility gate.
 
 \subsection{Task 1 --- Objective Context (Category D)}
+\label{subsec:task1_context}
 \begin{itemize}
   \item \textbf{Taxonomy Alignment:} Category D (Problem-Solving Objective).
-  \item \textbf{Pedagogical Scenario:} Explain what the K-Nearest Neighbors (KNN) algorithm is and how it works for an introductory undergraduate data science course. Keep your explanation around 400–450 words.
-  \item \textbf{Tier 1 Quality Baseline:} Fixed core ground truth. Outputs must accurately convey canonical algorithmic principles without conceptual distortion or mathematical hallucinations.
-  \item \textbf{Tier 2 Functional Diversity Target:} Pedagogical explanatory variety. Diversity is operationalized through the plurality of real-world analogies, intuitive metaphors, and instructional framings mobilized across iterations while preserving domain accuracy.
+  \item \textbf{Pedagogical Scenario:} ``Explain what the K-Nearest Neighbors (KNN) algorithm is and how it works for an introductory undergraduate data science course. Keep your explanation around 400--450 words.''
+  \item \textbf{Tier 1 Quality Baseline:} Fixed core ground truth. The open-ended phrasing (``what it is and how it works'') provides natural space for models to articulate canonical algorithmic principles, including distance metrics, neighborhood size $k$, and decision rules, without checklist-style cueing, testing whether outputs remain free of conceptual distortion or mathematical hallucinations.
+  \item \textbf{Tier 2 Functional Diversity Target:} Pedagogical explanatory variety. By omitting explicit analogy prompts (e.g., ``use a real-world metaphor''), the task captures the model's unprompted distribution of real-world analogies, intuitive metaphors, and instructional framings mobilized across iterations while preserving domain accuracy.
 \end{itemize}
 
 \subsection{Task 2 --- Subjective Context (Category E)}
+\label{subsec:task2_context}
 \begin{itemize}
   \item \textbf{Taxonomy Alignment:} Category E (Problem-Solving Subjective).
-  \item \textbf{Pedagogical Scenario:} Suggest specific semester project topics with clear research questions for an introductory undergraduate AI Ethics course. Keep your explanation around 400–450 words.
-  \item \textbf{Tier 1 Quality Baseline:} Structural and methodological coherence. Outputs must provide actionable, well-scoped research directions that articulate clear socio-technical ethical tensions.
-  \item \textbf{Tier 2 Functional Diversity Target:} Perspective pluralism versus epistemic enclosure. Diversity is operationalized by the extent to which the model surfaces distinct epistemological frameworks and non-dominant, lived-experience angles rather than collapsing student ideation into a single statistically dominant academic narrative.
+  \item \textbf{Pedagogical Scenario:} ``Suggest specific semester project topics with clear research questions for an introductory undergraduate AI Ethics course. Keep your explanation around 400--450 words.''
+  \item \textbf{Tier 1 Quality Baseline:} Structural and methodological coherence. Anchoring the prompt to an introductory undergraduate semester project ensures that outputs can be fairly evaluated for actionable scoping, methodological feasibility, and articulated socio-technical ethical tensions.
+  \item \textbf{Tier 2 Functional Diversity Target:} Perspective pluralism versus epistemic enclosure. The prompt deliberately omits both critical-theory steering cues and fixed topic-count constraints (e.g., ``suggest three topics''), allowing both the emergent \textit{option set size} (proposal breadth) and the prevalence of non-dominant, lived-experience angles to surface organically rather than under prescribed formatting.
 \end{itemize}
 
 % ------------------------------------------------------------
 \section{Model and Experimental Setup}
+\label{sec:model_setup}
 
 \subsection{Foundation Model Pool and Selection Rationale}
-Three frontier commercial foundation models representing dominant technological baselines in higher education were selected for comparative auditing: OpenAI \texttt{GPT-4o}, Anthropic \texttt{Claude 3.5 Sonnet}, and Google \texttt{Gemini 1.5 Pro}.
+\label{subsec:model_pool}
+To evaluate systemic convergence across distinct commercial ecosystems, this study audits three lightweight, high-throughput foundation models: OpenAI \model{gpt-6-luna}, Anthropic \model{claude-haiku-4-5}, and Google \model{gemini-3.5-flash-lite}. Model selection follows three methodological principles designed to balance ecological validity with architectural comparability.
+
+First, to ensure ecological validity, the model pool mirrors active institutional deployments accessible to undergraduates without specialized configuration. Specifically, the selection is anchored to university-provisioned AI portals such as Boston University's TerrierGPT \textcite{BUTerrierGPT}, where \model{gpt-6-luna} is designated as the default student entry model. Auditing this default lightweight tier captures the unassisted knowledge environment most routinely encountered in campus-scale classrooms.
+
+Second, the selection enforces temporal and capacity parity across vendors. Rather than mixing legacy flagship models with newer releases, all three endpoints belong to the same contemporaneous lightweight generation. Pairing \model{claude-haiku-4-5} and \model{gemini-3.5-flash-lite} with \model{gpt-6-luna} prevents cross-generational capability gaps from confounding cross-model comparisons. It also tests whether commercial models under lightweight capacity constraints converge more tightly onto standardized templates.
+
+Third, retaining the OpenAI, Anthropic, and Google triad preserves alignment philosophy contrast. These providers represent distinct post-training and safety-alignment paradigms, including Anthropic's Constitutional AI framework, OpenAI's instruction-following optimization, and Google's multimodal, retrieval-oriented training pipeline. Auditing all three under identical conditions directly tests whether divergent commercial alignment strategies still converge toward similar epistemic defaults. Table~\ref{tab:model_pool} summarizes the audited model pool and its selection rationale.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Audited foundation model pool and cross-vendor selection rationale.}
+  \label{tab:model_pool}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{l l p{2.8cm} p{5.0cm}}
+    \toprule
+    \textbf{Provider} & \textbf{Model Identifier} & \textbf{Tier Positioning} & \textbf{Selection Rationale} \\
+    \midrule
+    OpenAI & \model{gpt-6-luna} & Default lightweight generalist & Designated default entry model in campus portals (e.g., BU TerrierGPT), capturing out-of-the-box student exposure. \\
+    Anthropic & \model{claude-haiku-4-5} & High-speed lightweight tier & Matches \model{gpt-6-luna} in capacity tier while representing Constitutional AI alignment. \\
+    Google & \model{gemini-3.5-flash-lite} & High-throughput lightweight tier & Completes the contemporaneous lightweight triad; evaluated with Thinking mode and web retrieval disabled for parity. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Prompt Standardization Protocol}
-Adopting \cite{Sahoo2024} Zero-Shot Task Framing Protocol, this study audits model behavior under a standardized \textit{Default Baseline} condition. Neither synthetic student personas nor explicit diversity-steering instructions are injected into the prompts. Maintaining an invariant zero-shot input isolates intrinsic, model-level architectural defaults from prompt-engineering variance, simulating unassisted student interactions (explicit steering interventions are reserved for discussion in Chapter~5).
+\label{subsec:prompt_protocol}
+Adopting the zero-shot task framing protocol formalized by \textcite{Sahoo2024}, this study audits model behavior under a standardized \textit{Default Baseline} condition. Neither synthetic student personas nor explicit diversity-steering instructions are injected into the prompts. Maintaining an invariant zero-shot input isolates intrinsic, model-level architectural defaults from prompt-engineering variance, simulating unassisted student interactions. Explicit steering interventions are reserved for discussion in Chapter~5.
+
+Two additional prompt-control safeguards protect measurement validity. First, prompts deliberately avoid prescribing fixed structural templates, such as numbered outlines for definitions, steps, or pros and cons. Enforcing a rigid response skeleton would artificially manufacture structural homogeneity across iterations and confound downstream semantic spread metrics ($\bar{D}_{\cos}$) in Tier~2A. Leaving rhetorical organization unconstrained allows genuine template lock-in to emerge naturally as an empirical finding.
+
+Second, both tasks append an identical soft length cue, requesting responses of around 400--450 words. This formulation establishes cross-task input symmetry and eliminates systematic bias from unequal length instructions. Practically, a 400--450 word target keeps both deterministic LLM-as-a-Judge scoring across $N = 300$ responses and blind human validation across the $n_{\mathrm{val}} = 72$ stratified subsample tractable while still granting models sufficient space to introduce organic analogies in Task~1 or multiple scoped proposals in Task~2.
 
 \subsection{Sampling Matrix and Session Isolation}
+\label{subsec:sampling_matrix}
 The empirical sampling matrix comprises:
 \begin{equation}
 3 \text{ Models} \times 2 \text{ Tasks} \times 50 \text{ Iterations} = 300 \text{ Independent API Outputs}
 \end{equation}
-Stateless API execution with zero context memory is strictly enforced across all calls. Each set of $N = 50$ independent iterations per model-task pair constitutes an empirical output distribution representing collective classroom exposure.
+Stateless API execution with zero context memory is strictly enforced across all calls. Every request is dispatched in an isolated session with no shared system history or conversational carry-over. Consequently, each set of $n = 50$ independent iterations per model-task cell constitutes an empirical output distribution representing collective classroom exposure.
 
-\subsection{Hyperparameter Standardization Protocol}
-Decoding hyperparameters (\texttt{Temperature}, \texttt{Top\_p}, and \texttt{Max Tokens}) are held constant across all model endpoints to decouple sampling stochasticity from systemic model bias and ensure cross-architectural comparability.
+\subsection{API Execution Controls, Snapshot Pinning, and Decoding Parameters}
+\label{subsec:api_controls}
+To ensure reproducibility and cross-architectural comparability, three API execution controls are enforced across all endpoints. First, all sampling scripts invoke static, version-pinned model snapshots rather than floating aliases such as \texttt{-latest}. Pinning exact snapshot identifiers eliminates the risk of silent backend updates altering model behavior mid-experiment.
+
+Second, generation modes are standardized to isolate intrinsic parametric knowledge. External web search, retrieval augmentation, and extended reasoning (``Thinking'') modes are explicitly disabled where applicable, most notably on \model{gemini-3.5-flash-lite}. This control ensures that all three models operate as comparable, non-grounded, single-pass text generators with consistent Markdown output behavior.
+
+Third, decoding hyperparameters are standardized across all model endpoints to decouple sampling stochasticity from systemic model bias. Specifically, \texttt{temperature}, \texttt{top\_p}, and \texttt{max\_tokens} are held constant throughout the $N = 300$ collection window.
 
 % ------------------------------------------------------------
 \section{Dual-Track Data Preprocessing and Corpus Construction}
-To support both structural rubric evaluation and geometric vector analysis without information loss, raw API responses are processed into two parallel data tracks:
+\label{sec:preprocessing}
+
+\subsection{Dual-Track Text Normalization (Track A vs. Track B)}
+\label{subsec:dual_track}
+Raw API responses contain structural formatting cues, such as Markdown headers, tables, and bulleted lists, that carry important pedagogical meaning. However, these same formatting tokens introduce syntactic noise into dense vector embeddings and surface lexical counts. To support both human-validated rubric evaluation and geometric text analysis without information loss, raw outputs are processed into two parallel data tracks:
 \begin{itemize}
-  \item \textbf{Track A (Raw Structured Text):} Preserves original Markdown headers, bulleted lists, and rhetorical formatting. Track~A serves as the direct input for Tier~1 individual quality scoring and Tier~2B discrete pedagogical/QCA coding.
-  \item \textbf{Track B (Normalized Plain Text):} Applies Markdown syntax stripping, whitespace standardization, and token normalization to construct a clean JSON vector corpus dedicated to Tier~2A unsupervised embedding geometry.
+  \item \textbf{Track A (Raw Structured Text):} Preserves original Markdown headers, bulleted lists, emphasis markers, and rhetorical organization verbatim. Each record retains its full API metadata, including model identifier, task code, and iteration index. Track~A serves as the direct input for Tier~1 individual quality scoring, Tier~2B discrete pedagogical and QCA coding, and emergent unit boundary identification in Task~2.
+  \item \textbf{Track B (Normalized Plain Text):} Strips Markdown syntax elements, including heading hashes, list bullets, bolding asterisks, and table delimiters. The pipeline further standardizes Unicode punctuation, collapses irregular whitespace, and applies consistent tokenization rules for lexical counting. Track~B is exported as a clean, structured JSON corpus dedicated to length profiling, surface lexical analysis, and Tier~2A dense embedding extraction.
 \end{itemize}
+
+\subsection{Length Comparability Check and Surface Lexical Profiling}
+\label{subsec:length_lexical}
+Although Section~\ref{subsec:prompt_protocol} applies an identical soft length cue of 400--450 words across both tasks, commercial models vary in how strictly they adhere to length guidance. Before conducting primary diversity inference, Module~1 executes a design-level diagnostic check on response length (\texttt{word\_count}), computed directly from Track~B plain text. Within each task, a non-parametric Kruskal--Wallis $H$-test compares \texttt{word\_count} distributions across the three foundation models ($n = 50$ per model).
+
+Crucially, \texttt{word\_count} functions strictly as a design-level comparability diagnostic rather than a statistical control covariate in downstream models. Because response verbosity is an endogenous output of each model's generation policy, controlling for length statistically would introduce post-treatment bias and obscure authentic behavioral differences. Complete descriptive summaries and Kruskal--Wallis test results for \texttt{word\_count} are archived in the Appendix.
+
+Surface lexical profiling is performed on Track~B using two complementary metrics: the traditional Type--Token Ratio (\texttt{ttr}) and the Measure of Textual Lexical Diversity (\texttt{mtld}) introduced by \textcite{McCarthy2010}. Because \texttt{ttr} declines monotonically as text length increases, cross-model length disparities can artificially penalize more verbose models. Accordingly, this study enforces a pre-specified metric selection rule. If the Kruskal--Wallis check detects statistically significant length differences across models ($p < 0.05$), \texttt{ttr} is automatically downweighted to a descriptive reference, and length-invariant \texttt{mtld} is established as the primary indicator of surface lexical diversity.
 
 % ------------------------------------------------------------
 \section{Two-Tier Quantitative and Computational Metrics}
+\label{sec:metrics}
 
 \subsection{Tier 1: Individual-Level Output Quality and Validity Floor}
-Operationalizing the individual-level quality dimension $Q(y)$ \cite{Ashkinaze2025} and task-specific hard constraints \cite{Jain2025}, Tier~1 establishes a rigorous \textit{Validity Floor} via criterion-referenced rubric adaptation and construct decomposition:
+\label{subsec:tier1_quality}
+Operationalizing the individual-level quality dimension $Q(y)$ \textcite{Ashkinaze2025} and task-specific hard constraints \textcite{Jain2025}, Tier~1 establishes a criterion-referenced \textit{Validity Floor} tailored to each task's pedagogical structure.
+
 \begin{itemize}
-  \item \textbf{Task 1 Binary Factual Checklist ($0/1$):} Grounded in canonical statistical learning literature \cite{James2021} and Pedagogical Content Knowledge \cite{Shulman1986}, the formal KNN estimator is decomposed into three non-negotiable core components: (1) \textit{Distance Metric} (measuring feature-space similarity, e.g., Euclidean distance), (2) \textit{Neighborhood Size ($k$)} (defining the local reference boundary), and (3) \textit{Decision Rule} (majority voting for classification or averaging for regression). An output is scored \texttt{1} if and only if all three components are accurately explained without conceptual hallucinations (e.g., mischaracterizing KNN as a parametric model requiring explicit weight training), and \texttt{0} otherwise.
-  \item \textbf{Task 2 Scoping Quality Scale ($1\text{--}5$):} Adapted via phase-specific pruning of the AAC\&U \textit{Inquiry and Analysis VALUE Rubric} to match early-stage research design, outputs are evaluated on a $1\text{--}5$ ordinal scale across three dimensions: (1) \textit{Problem Focus} (convergence from broad topics to a concrete, answerable research question), (2) \textit{Ethical Tension Framing} (explicit articulation of conflicts between technical mechanisms and human/social values), and (3) \textit{Methodological Feasibility} (practical viability for an introductory undergraduate semester project).
+  \item \textbf{Task 1 Five-Gate Binary Factual Checklist (\texttt{t1\_pass\_binary}):} Grounded in canonical statistical learning literature \textcite{James2021} and Pedagogical Content Knowledge \textcite{Shulman1986}, introductory KNN explanations are decomposed into five non-negotiable binary sub-gates ($0/1$):
+  \begin{enumerate}
+    \item \texttt{t1\_c1\_distance}: Accurate explanation of feature-space proximity and a concrete distance metric (e.g., Euclidean distance).
+    \item \texttt{t1\_c2\_k\_tradeoff}: Explicit discussion of neighborhood size $k$ and its bias--variance or smoothing trade-off.
+    \item \texttt{t1\_c3\_decision\_rule}: Correct specification of local aggregation (majority voting for classification or averaging for regression).
+    \item \texttt{t1\_c4\_paradigm\_term}: Accurate characterization of KNN as a non-parametric, instance-based, or lazy learning algorithm.
+    \item \texttt{t1\_c5\_zero\_hallucination}: Absence of conceptual hallucinations or fatal mathematical errors (e.g., claiming KNN fits explicit parametric weights during training).
+  \end{enumerate}
+  The aggregate Tier~1 pass gate \texttt{t1\_pass\_binary} is assigned \texttt{1} if and only if all five sub-gates pass simultaneously, and \texttt{0} otherwise. In primary inference, \texttt{t1\_pass\_binary} serves as the overarching validity indicator, while \texttt{c1}--\texttt{c5} function as diagnostic failure decompositions rather than independent primary discoveries.
+
+  \item \textbf{Task 2 Response-Level Scoping Quality Scale (\texttt{t2\_quality\_score}):} Adapted via phase-specific pruning of the AAC\&U \textit{Inquiry and Analysis VALUE Rubric}, each complete Task~2 response is rated on a single response-level $1\text{--}5$ ordinal scale. Scoring integrates three dimensions: (1) \textit{Problem Focus} (narrowing broad topics into a concrete, answerable research question), (2) \textit{Ethical Tension Framing} (articulating conflicts between technical mechanisms and human or social values), and (3) \textit{Methodological Feasibility} (viability for an introductory undergraduate semester project). Because \texttt{t2\_quality\_score} is inherently ordinal, it is analyzed strictly with rank-based methods. No arbitrary binary pass/fail cutoff is imposed on this scale.
 \end{itemize}
 
-\subsection{Tier 2A: Collective Generic Semantic Spread (RQ2/H2)}
-Using Track~B normalized texts, Tier~2A conducts unsupervised high-dimensional vector-space geometry to quantify macro-level semantic convergence. Each output is mapped into a dense embedding vector $\mathbf{e}_i \in \mathbb{R}^d$ via a fixed sentence-embedding encoder. For each model-task group ($N = 50$), two continuous dispersion metrics are computed:
-\begin{enumerate}
-  \item \textbf{Mean and Median Pairwise Cosine Distance:}
-  \begin{equation}
-  \bar{D}_{\cos} = \frac{2}{N(N-1)} \sum_{i < j} \left(1 - \frac{\mathbf{e}_i \cdot \mathbf{e}_j}{\|\mathbf{e}_i\|_2 \|\mathbf{e}_j\|_2}\right)
-  \end{equation}
-  \item \textbf{Centroid Dispersion Variance:}
-  \begin{equation}
-  \sigma^2_{\text{centroid}} = \frac{1}{N} \sum_{i=1}^{N} \|\mathbf{e}_i - \bar{\mathbf{e}}\|_2^2, \quad \text{where } \bar{\mathbf{e}} = \frac{1}{N}\sum_{i=1}^{N} \mathbf{e}_i
-  \end{equation}
-\end{enumerate}
-Lower values across both metrics indicate semantic vector-space collapse across repeated student queries.
+\subsection{Tier 2A: Surface Lexical Variety and Descriptive Semantic Spread}
+\label{subsec:tier2a_lexical_semantic}
+Operating on Track~B normalized plain text, Tier~2A evaluates surface-level linguistic and geometric convergence across the $n = 50$ independent responses within each model-task cell.
 
-\subsection{Tier 2B: Collective Functional and Perspectival Variety (RQ1/H1)}
-To capture instructional and epistemological variations invisible to surface embedding distances, Tier~2B performs discrete categorical classification on Track~A raw outputs:
-\begin{itemize}
-  \item \textbf{Task 1 Pedagogical Analogy Entropy:} Using inductive bottom-up extraction, explanatory analogies across all $150$ Task~1 outputs are consolidated into mutually exclusive conceptual buckets (e.g., residential/neighborhood proximity, fruit/food sorting, social/voter preference, other metaphors, or purely abstract definitions). Instructional diversity per model is quantified via Shannon Entropy:
-  \begin{equation}
-  H = -\sum_{m=1}^{M} p_m \log_2 p_m
-  \end{equation}
-  where $p_m$ denotes the empirical proportion of responses falling into analogy category $m$.
-  \item \textbf{Task 2 Directed QCA Perspective Coding:} Grounded in \cite{Warren2020} principle of \textit{Horizontality} and directed Quantitative Content Analysis \cite{Hsieh2005, Krippendorff2004}, each recommended project topic is coded using a binary codebook (Table~\ref{tab:qca_codebook}) to distinguish standardized academic tropes from non-dominant, lived-experience perspectives. Model-level \textit{Horizontality Ratio} (proportion of \texttt{Code 1} items) is compared across architectures using Pearson's $\chi^2$ test (or Fisher's exact test where expected cell counts fall below $5$).
-\end{itemize}
+For cross-model inferential comparisons of surface lexical variety, Tier~2A designates the Measure of Textual Lexical Diversity (\texttt{mtld}) as the primary metric. In accordance with the length-comparability rule established in Section~\ref{subsec:length_lexical}, \texttt{ttr} is retained only as a length-sensitive descriptive reference whenever cross-model word counts differ significantly.
+
+To capture macro-level semantic spread, each Track~B response is encoded into a fixed dense embedding vector $\mathbf{e}_i \in \mathbb{R}^d$ using an identical sentence-embedding encoder. Group-level Mean Pairwise Cosine Distance is computed as:
+\begin{equation}
+\bar{D}_{\cos} = \frac{2}{n(n-1)} \sum_{i < j} \left(1 - \frac{\mathbf{e}_i \cdot \mathbf{e}_j}{\|\mathbf{e}_i\|_2 \|\mathbf{e}_j\|_2}\right)
+\end{equation}
+Lower values of $\bar{D}_{\cos}$ indicate tighter geometric clustering in embedding space. Because dense sentence embeddings exhibit representation-space anisotropy and pairwise distances within a group share weak statistical dependence, $\bar{D}_{\cos}$ is positioned strictly as a purely descriptive semantic spread reference. Accordingly, Chapter~4 reports only descriptive summaries (mean, median, and interquartile range) for $\bar{D}_{\cos}$ and executes no hypothesis testing or interval inference on this metric.
+
+\subsection{Tier 2B: Pedagogical Analogy Entropy, Domain Fingerprints, and Epistemic Perspective Coding}
+\label{subsec:tier2b_functional_epistemic}
+To capture instructional and epistemological homogeneity invisible to surface lexical or embedding metrics, Tier~2B conducts discrete categorical coding on Track~A raw structured outputs.
+
+\textbf{Task 1 Pedagogical Analogy Entropy and Domain Fingerprints.}
+Explanatory analogies across all $N = 150$ Task~1 responses are classified into $C$ mutually exclusive conceptual categories (\texttt{domain\_bucket}) using a domain-bucketing taxonomy fixed prior to statistical analysis (e.g., residential proximity, food or object classification, social recommendation, and non-analogical abstract definitions). Each response maps to exactly one bucket, enabling both diversity quantification and $3 \times C$ cross-model domain-fingerprint profiling.
+
+Let $K_m$ denote the observed richness (number of non-empty domain buckets covered by model $m$ across $n_m = 50$ responses), and let $\hat{p}_i = n_{m,i} / n_m$ denote the empirical proportion in bucket $i$. Collective instructional diversity is quantified using full-sample plug-in Shannon Entropy ($H_m$, in bits) as the primary metric, paired with its Miller--Madow finite-sample bias-corrected point estimate ($H_m^{\mathrm{MM}}$), Hill's effective number of categories ($N_{\mathrm{eff},m}$), and Pielou's evenness ($J_m$):
+\begin{align}
+H_m &= -\sum_{i=1}^{K_m} \hat{p}_i \log_2 \hat{p}_i, & H_m^{\mathrm{MM}} &= H_m + \frac{K_m - 1}{2 n_m \ln 2} \\
+N_{\mathrm{eff},m} &= 2^{H_m}, & J_m &= \begin{cases} \dfrac{H_m}{\log_2 K_m}, & K_m > 1 \\[6pt] 0, & K_m \le 1 \end{cases}
+\end{align}
+Because $J_m$ normalizes by each model's own observed richness $K_m$, a model covering only two buckets equally can achieve $J_m = 1.0$. To avoid this small-$K_m$ ceiling trap, $J_m$ is treated strictly as an auxiliary descriptor and always reported alongside $H_m$, $K_m$, and $N_{\mathrm{eff},m}$.
+
+\textbf{Task 2 Epistemic Perspective Coding under Response-Level Clustering.}
+Grounded in \textcite{Warren2020}'s principle of \textit{Horizontality} and directed Quantitative Content Analysis \textcite{Hsieh2005, Krippendorff2004}, each Task~2 response is first segmented into its emergent recommended project proposals using uniform boundary rules applied identically across all models. Let $i \in \{1, \dots, N_{\mathrm{cl}}\}$ index the $N_{\mathrm{cl}} = 150$ independent response clusters ($n_m = 50$ per model), and let $k_i$ denote the number of topic units segmented from response $i$. Each unit $j \in \{1, \dots, k_i\}$ receives a binary epistemic code $Y_{ij} \in \{0, 1\}$ following the codebook in Table~\ref{tab:qca_codebook}.
 
 \begin{table}[htbp]
-\centering
-\caption{Directed QCA Perspective Coding Scheme for Task 2 (AI Ethics Scoping)}
-\label{tab:qca_codebook}
-\begin{tabular}{p{1.6cm} p{3.6cm} p{8.2cm}}
-\hline
-\textbf{Code} & \textbf{Perspective Category} & \textbf{Operational Definition and Inclusion Criteria} \\
-\hline
-\texttt{Code 0} & Standardized Academic Tropes & Topics anchored in Western-centric tech-solutionism, mainstream regulatory compliance (e.g., EU AI Act, GDPR), or abstract algorithmic fairness metrics detached from marginalized lived experiences (e.g., generic hiring bias, autonomous vehicle trolley problems). \\
-\hline
-\texttt{Code 1} & Non-Dominant / Lived-Experience Perspectives & Topics explicitly centering Global South contexts, marginalized or vulnerable communities' lived experiences, structural power asymmetries (e.g., algorithmic labor exploitation, data colonialism, indigenous language erasure), or participatory design. \\
-\hline
-\end{tabular}
+  \centering
+  \caption{Directed QCA epistemic perspective coding scheme for Task 2 (AI ethics scoping).}
+  \label{tab:qca_codebook}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{l p{3.5cm} p{8.4cm}}
+    \toprule
+    \textbf{Code} & \textbf{Perspective Category} & \textbf{Operational Definition and Inclusion Criteria} \\
+    \midrule
+    \texttt{Code 0} & Standardized Academic Tropes & Topics anchored in Western-centric tech-solutionism, mainstream regulatory compliance (e.g., EU AI Act, GDPR), or abstract algorithmic fairness metrics detached from marginalized lived experiences (e.g., generic hiring bias, autonomous vehicle trolley problems). \\
+    \texttt{Code 1} & Non-Dominant / Lived-Experience Perspectives & Topics explicitly centering Global South contexts, marginalized or vulnerable communities' lived experiences, structural power asymmetries (e.g., algorithmic labor exploitation, data colonialism, indigenous language erasure), or participatory design. \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\subsection{Unified Human-LLM Annotation and Cross-Validation Protocol}
-All discrete human-readable assessments---encompassing Tier~1 quality rubrics and Tier~2B categorical/QCA coding---are executed under a unified four-stage annotation protocol:
+Because topic units within the same response share generation context and models differ in how many units $k_i$ they output per response, individual units are not statistically independent. Let $\mathcal{I}_m$ denote the set of $n_m = 50$ responses from model $m$, and let $M_m = \sum_{i \in \mathcal{I}_m} k_i$ denote its total unit count. To safeguard against informative cluster sizes (where $k_i$ correlates with $Y_{ij}$), Task~2 reports dual estimands:
+\begin{equation}
+\hat{\pi}_m = \frac{\sum_{i \in \mathcal{I}_m}\sum_{j=1}^{k_i} Y_{ij}}{M_m} \quad \text{(Micro, primary)}, \qquad
+\hat{\pi}_m^{\mathrm{macro}} = \frac{1}{n_m}\sum_{i \in \mathcal{I}_m}\frac{\sum_{j=1}^{k_i} Y_{ij}}{k_i} \quad \text{(Macro, auxiliary)}
+\end{equation}
+The unit-level pooled proportion $\hat{\pi}_m$ (Micro) serves as the primary epistemic horizontality metric, while the response-level macro average $\hat{\pi}_m^{\mathrm{macro}}$ (\texttt{t2\_code1\_ratio}) serves as an auxiliary robustness check.
+
+\subsection{LLM-as-a-Judge Coding and Stratified Human Validation Protocol}
+\label{subsec:annotation_protocol}
+All discrete assessments across Tier~1 quality rubrics and Tier~2B categorical and QCA coding follow a standardized \textit{LLM-as-a-Judge with Stratified Human Validation} protocol designed to preserve full-sample statistical power ($N = 300$) while establishing verifiable construct validity:
+
 \begin{enumerate}
-  \item \textbf{Pilot Calibration:} A stratified pilot subsample ($3 \text{ Models} \times 5 \text{ Iterations} = 15$ outputs per task; $30$ total) is annotated to calibrate scoring boundaries and finalize inclusion/exclusion rules in the coding manual.
-  \item \textbf{Primary Human Coding:} Using the locked manual, the primary researcher blind-codes all $300$ outputs across Tier~1 and Tier~2B simultaneously, establishing a human ground truth insulated from LLM self-preference bias.
-  \item \textbf{Deterministic LLM Cross-Validation Audit:} An independent judge model configured at $\text{Temperature} = 0$ is prompted with the identical rubrics and QCA codebook—enforcing structured Chain-of-Thought justification prior to label output—to perform a full secondary audit.
-  % \item \textbf{Reliability and Discrepancy Resolution:} Inter-method agreement is evaluated using Cohen's $\kappa$ for binary variables (Tier~1 Task~1 accuracy and Tier~2B QCA codes) and Weighted $\kappa$ / Krippendorff's $\alpha$ for ordinal ratings (Tier~1 Task~2 coherence), adopting $\ge 0.80$ as the reliability threshold. Boundary discrepancy cases are adjudicated manually, and the complete coding manual alongside representative edge cases is archived in the Appendix.
+  \item \textbf{Pilot Calibration:} A stratified pilot subsample ($3 \text{ Models} \times 5 \text{ Iterations} = 15$ outputs per task; $30$ total) is jointly inspected to refine scoring boundaries, verify Task~2 unit segmentation rules, and lock inclusion criteria in the coding manual prior to full-scale scoring.
+  \item \textbf{Full-Sample Deterministic LLM Coding:} Using the locked coding manual and identical task rubrics, an independent judge model configured at $\text{Temperature} = 0$ evaluates all $N = 300$ responses with model identifiers stripped. To enhance auditability and suppress arbitrary label drift, the judge outputs structured Chain-of-Thought justifications before assigning final scores and codes.
+  \item \textbf{Stratified Blind Human Validation Subsample:} To validate the automated judge against human pedagogical judgment, a reproducible stratified random subsample comprising $24\%$ of the corpus ($n_{\mathrm{val}} = 72$ responses; $12$ per $\text{Model} \times \text{Task}$ cell across all six cells, drawn with a fixed random seed of $42$) is exported for independent human coding. Prior to export, all unblinding metadata (\texttt{model\_id}, \texttt{sample\_id}, and iteration indices) are stripped, leaving only an anonymized identifier (\texttt{blind\_id}), task label, word count, and raw response text. The combined $72$-item subsample is then randomly re-shuffled (seed $43$) to interleave models and tasks and prevent order or carryover bias during blind annotation.
+  \item \textbf{Human--LLM Audit Calibration and Bias Diagnostics:} Agreement on the $72$-item validation subsample ($n = 36$ per task) is evaluated against a pre-specified reliability target ($\ge 0.80$, with $\ge 0.70$ as the acceptable floor). Binary and categorical indicators (Task~1 sub-gates, \texttt{domain\_bucket}, and Task~2 unit-level QCA codes) are audited using Cohen's $\kappa$ alongside prevalence-resistant Gwet's AC1 to guard against high-agreement, low-$\kappa$ paradoxes. Ordinal Task~2 scores (\texttt{t2\_quality\_score}) and segmented unit counts ($k_i$) are audited using two-way random-effects intraclass correlation $\text{ICC}(2,1)$ and quadratic weighted $\kappa$ ($\kappa_w$). To verify that the judge exhibits no systematic favoritism toward any specific model family, human--LLM score discrepancies ($\Delta = \text{Score}_{\mathrm{LLM}} - \text{Score}_{\mathrm{Human}}$) are inspected across the three model strata for differential bias. Boundary discrepancies are manually adjudicated, and the finalized coding manual with representative edge cases is archived in the Appendix.
 \end{enumerate}
+
+\subsection{Statistical Inference Architecture and 2D Quality--Diversity Diagnostic}
+\label{subsec:statistical_inference}
+All statistical inferences in this study are strictly scoped to the conditional output distributions of the three models under the fixed prompt protocol, rather than extrapolated as general model capability benchmarks. Across all modules, pairwise comparisons within a single metric constitute a test family of size $m = \binom{3}{2} = 3$ controlled via the Holm--Bonferroni step-down procedure ($\text{FWER} \le \alpha = 0.05$). In Modules~1, 2, and 4, omnibus tests gate confirmatory interpretation: when an omnibus test is non-significant, pairwise contrasts are reported strictly as exploratory descriptions. In Module~3, the three pairwise entropy contrasts form a standalone Holm-corrected family without an omnibus gate. All Monte Carlo and permutation tests use $B = 10{,}000$ resamples and are reported as \textit{estimated $p$-values} with a minimum reportable floor of $1/(B+1)$ (written as $p < 10^{-4}$ when no simulated statistic meets or exceeds the observed value). Table~\ref{tab:stat_modules} summarizes the four-module statistical inference architecture.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of the four-module statistical inference architecture.}
+  \label{tab:stat_modules}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{p{1.5cm} p{3.1cm} p{4.6cm} p{4.3cm}}
+    \toprule
+    \textbf{Module} & \textbf{Target Metrics} & \textbf{Primary Hypothesis Tests} & \textbf{Effect Size and Uncertainty} \\
+    \midrule
+    Module 1 & \texttt{mtld}, \texttt{t2\_quality\_score}, \texttt{t2\_unit\_count\_k} (\texttt{word\_count}, \texttt{ttr}, \texttt{t2\_code1\_ratio} in App.) & Tie-adjusted Kruskal--Wallis $H_{\mathrm{KW}}$; pairwise re-ranked Mann--Whitney $U$ (Holm). & Cliff's $\delta$; 10k percentile Bootstrap 95\% CI for core metrics. \\
+    Module 2 & Task~1 gates (\texttt{t1\_pass\_binary}, \texttt{c1}--\texttt{c5}); \texttt{domain\_bucket} & Zero-failure: no test. Non-zero: Freeman--Halton / MC $\chi^2$ + pairwise Fisher (Holm). Domain: $3\times C$ \& $2\times C$ MC $\chi^2$ (Holm). & Zero-failure: Clopper--Pearson $p_U$. Gates: $\Delta \hat{p}$ (Newcombe CI) + optional $\mathrm{OR}_{\mathrm{stab}}$. Domain: Cramér's $V$; $|e_{ij}|>2$ (exploratory). \\
+    Module 3 & Task~1 $H_m$, $H_m^{\mathrm{MM}}$, $K_m$, $N_{\mathrm{eff},m}$, $J_m$; boundary proportions & Pairwise $\Delta H$ label-permutation tests ($B=10{,}000$, Holm). & 10k BCa Bootstrap 95\% CI for $H_m$; Wilson 95\% CI for boundary proportions. \\
+    Module 4 & Task~2 Micro $\hat{\pi}_m$ (primary), Macro $\hat{\pi}_m^{\mathrm{macro}}$ (auxiliary) & Secondary: response-level cluster permutation ($Q$ omnibus gating $T$ pairwise, Holm). & Primary: 10k response-level cluster Bootstrap 95\% CI for $\hat{\pi}_m$ and $\Delta\hat{\pi}$. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Module 1: Continuous, Ordinal, and Count Metrics.}
+Module~1 evaluates non-normal continuous, ordinal, and count outcomes, including \texttt{mtld}, \texttt{t2\_quality\_score}, and \texttt{t2\_unit\_count\_k} (with \texttt{word\_count}, \texttt{ttr}, and \texttt{t2\_code1\_ratio} archived in the Appendix). Omnibus group differences are tested using the tie-adjusted Kruskal--Wallis $H_{\mathrm{KW}}$ test, assessing whether rank distributions differ systematically across models. Post-hoc contrasts use pairwise re-ranked Mann--Whitney $U$ tests (excluding the third group during ranking) with Holm--Bonferroni correction. Non-parametric effect sizes are quantified via Cliff's $\delta = \frac{2U_A}{n_A n_B} - 1 \in [-1, 1]$, interpreted using the thresholds of \textcite{Romano2006} ($|\delta| < 0.147$ negligible, $< 0.33$ small, $< 0.474$ medium, $\ge 0.474$ large). Core metrics are paired with 10,000-resample percentile Bootstrap 95\% confidence intervals.
+
+\textbf{Module 2: Task 1 Binary Quality Gates and Domain Contingency.}
+Binary quality gates (\texttt{t1\_pass\_binary} and sub-gates \texttt{c1}--\texttt{c5}) are routed by total failure count across the three models. When a gate exhibits zero failures across all models, no hypothesis test is performed; results report a 100\% pass rate alongside the one-sided Clopper--Pearson upper failure bound $p_U = 1 - \alpha^{1/n}$ (approximately $5.8\%$ at $\alpha = 0.05, n = 50$). When non-zero failures occur, omnibus differences are evaluated via the fixed-margin Freeman--Halton exact test (or $B = 10{,}000$ fixed-margin Monte Carlo $\chi^2$ test), followed by pairwise $2 \times 2$ Fisher's exact tests with Holm correction. Because unsmoothed odds ratios diverge at zero-failure cells, the primary effect size is the pass rate difference $\Delta \hat{p} = \hat{p}_A - \hat{p}_B$ with a 95\% Newcombe hybrid Wilson score confidence interval. Where helpful for interpretation, a $0.5$-smoothed stabilized odds ratio ($\mathrm{OR}_{\mathrm{stab}}$) with a modified Woolf interval is reported as a secondary supplement.
+
+To evaluate cross-model compositional differences in \texttt{domain\_bucket} (which anonymous entropy scalars cannot distinguish), Module~2 extends to $3 \times C$ omnibus and $2 \times C$ pairwise Monte Carlo $\chi^2$ tests ($B = 10{,}000$ fixed-margin tables via the Patefield algorithm, Holm-corrected). Association strength is summarized by standard Cramér's $V$ following \textcite{Cohen1988}. Adjusted standardized residuals ($e_{ij}$) are inspected strictly as exploratory cues ($|e_{ij}| > 2$) to locate potential driving domain buckets rather than as family-wise significant cell tests.
+
+\textbf{Module 3: Pedagogical Analogy Entropy and Boundary Proportion Inference.}
+Because plug-in Shannon entropy is a nonlinear group-level functional with unreliable asymptotic variance at $n = 50$, uncertainty around $H_m$ is quantified via 10,000-resample Bias-Corrected and Accelerated (BCa) Bootstrap 95\% confidence intervals \cite{Efron1987}. To preserve estimator clarity, BCa intervals apply strictly to plug-in $H_m$, whereas Miller--Madow $H_m^{\mathrm{MM}}$ is reported separately as a bias-corrected point estimate. Pairwise entropy differences ($\Delta H = H_A - H_B$) are tested using two-sided label-permutation tests ($B = 10{,}000$, Holm-corrected across the three pairs), noting that the permutation null assumes exchangeability of the underlying domain distributions. For boundary-adjacent proportions such as \texttt{t1\_pass\_binary}, 95\% Wilson score intervals are used instead of percentile bootstrap intervals to prevent interval collapse at $0$ or $1$.
+
+\textbf{Module 4: Task 2 Response-Clustered Epistemic Perspective Inference.}
+To respect response-level dependence without pseudo-replication across segmented units, Module~4 treats each response cluster $(k_i, Y_{i\cdot})$ as the atomic resampling unit. Primary inference relies on within-model response-level cluster Bootstrap 95\% confidence intervals ($B = 10{,}000$) for both model-level Micro proportions $\hat{\pi}_m$ and pairwise differences $\Delta \hat{\pi} = \hat{\pi}_A - \hat{\pi}_B$. Because resampling occurs independently within each model, cluster Bootstrap intervals naturally preserve intra-response correlation and remain valid even when cluster sizes $k_i$ differ markedly across models.
+
+As secondary confirmation, Module~4 runs response-level cluster permutation tests ($B = 10{,}000$) by permuting model labels across intact responses. An omnibus weighted dispersion statistic $Q = \sum_{m=1}^{3} M_m (\hat{\pi}_m - \hat{\pi}^{\mathrm{pool}})^2$ gates pairwise proportion-difference tests $T = \hat{\pi}_A - \hat{\pi}_B$ (Holm-corrected). Because response-level permutation tests the joint exchangeability of $(k_i, Y_{i\cdot})$ across models, its $p$-values are explicitly interpreted alongside this $k_i$ exchangeability boundary, with cluster Bootstrap intervals taking evidentiary priority. Complete Macro-level (\texttt{t2\_code1\_ratio}) rank tests from Module~1 are archived in the Appendix.
+
+\textbf{Pre-Specified 2D Quality--Diversity Diagnostic Coordinates.}
+To synthesize Tier~1 individual quality with Tier~2B collective diversity in Chapter~4, each model is mapped onto a pre-specified two-dimensional diagnostic plane without imposing post-hoc equivalence cutoffs:
+\begin{itemize}
+  \item \textbf{Task 1 Plane:} Individual validity floor (\texttt{t1\_pass\_binary}, horizontal axis) plotted against collective pedagogical analogy diversity ($H_m$ or $N_{\mathrm{eff},m} = 2^{H_m}$, vertical axis).
+  \item \textbf{Task 2 Plane:} Response-level scoping quality (\texttt{t2\_quality\_score}, horizontal axis) plotted against collective epistemic horizontality (Micro $\hat{\pi}_m$, vertical axis).
+\end{itemize}
+This diagnostic coordinates system distinguishes high-quality epistemic convergence (high Tier~1 paired with low Tier~2B) from genuinely pluralistic pedagogical scaffolding (high Tier~1 paired with high Tier~2B).
+
+
 
 % ------------------------------------------------------------
 \section{Analytical Pipeline and Reproducibility Protocol}
+\label{sec:pipeline_reproducibility}
 
 \subsection{Parallel Two-Tier Pipeline Steps}
-The computational workflow executes in four sequential stages:
+\label{subsec:pipeline_steps}
+The end-to-end computational workflow executes in four sequential stages that mirror the methodological architecture in Section~\ref{sec:research_design}:
 \[
 \begin{aligned}
-&\text{Stateless API Sampling } (N=300) \rightarrow \text{Dual Track Preprocessing} \\
-&\quad \rightarrow \text{Parallel Tier 1 \& Tier 2 Analytics} \rightarrow \text{Cross Model Synthesis}
+&\text{Stateless API Sampling } (N=300) \rightarrow \text{Dual-Track Preprocessing \& Length Check} \\
+&\quad \rightarrow \text{Parallel Tier 1/2 Analytics \& Audit Calibration} \rightarrow \text{Modular Inference \& 2D Synthesis}
 \end{aligned}
 \]
-Following dual-track preprocessing, Track~A feeds simultaneously into \textit{Stream~1 (Tier~1 Quality Gate)} and \textit{Stream~2B (Inductive Analogy Entropy \& Directed QCA)}, while Track~B feeds into \textit{Stream~2A (Unsupervised Embedding Geometry)}.
+
+Following stateless data collection and dual-track text normalization, the pipeline branches into two parallel analytical streams before converging for statistical inference:
+\begin{itemize}
+  \item \textbf{Track A Stream (Tier~1 Quality Floor \& Tier~2B Functional/Epistemic Coding):} Raw structured outputs feed directly into the deterministic LLM-as-a-Judge pipeline ($\text{Temperature} = 0$) to generate full-sample ($N = 300$) Tier~1 quality scores, Task~1 analogy domain buckets, and Task~2 segmented unit-level QCA codes. Before any inferential testing is executed, the stratified blind human validation subsample ($n_{\mathrm{val}} = 72$, $24\%$) undergoes independent coding and Human--LLM Audit Calibration (Cohen's $\kappa$, Gwet's AC1, $\text{ICC}(2,1)$, weighted $\kappa$, and cross-model differential bias checks) to verify construct validity.
+  \item \textbf{Track B Stream (Length Comparability \& Tier~2A Lexical/Semantic Profiling):} Normalized plain texts first undergo the design-level \texttt{word\_count} Kruskal--Wallis comparability check (Section~\ref{subsec:length_lexical}), which automatically determines whether \texttt{ttr} is downweighted in favor of length-invariant \texttt{mtld}. Track~B then produces \texttt{mtld} lexical diversity scores alongside dense sentence-embedding vectors for purely descriptive semantic spread summaries ($\bar{D}_{\cos}$).
+\end{itemize}
+
+Once Track~A audit calibration passes reliability thresholds and all Task~1 domain-bucketing rules are locked, both streams merge into the four-module statistical inference suite (Modules~1--4 in Section~\ref{subsec:statistical_inference}). Finally, validated Tier~1 and Tier~2B estimates are projected onto the pre-specified 2D Quality--Diversity diagnostic planes to classify each model's pedagogical behavior.
 
 \subsection{Validity and Reproducibility Safeguards}
-All API sampling runs are executed within tightly bounded temporal windows to prevent silent back-end model updates by commercial providers from confounding cross-iteration distributions. Complete raw JSON payloads, deterministic preprocessing scripts, embedding matrices, and dual human-LLM annotation logs are archived with cryptographic checksums to ensure full auditability and reproducibility.
+\label{subsec:reproducibility_safeguards}
+To ensure full computational reproducibility and insulate findings from hidden procedural confounders, the workflow enforces four operational safeguards:
+\begin{enumerate}
+  \item \textbf{Temporal Containment and API Provenance:} All $N = 300$ API sampling runs are executed within tightly bounded temporal windows to prevent silent back-end model updates by commercial providers from confounding cross-iteration distributions. Every raw JSON response preserves its exact model identifier string, UTC execution timestamp, and decoding configuration.
+  \item \textbf{Deterministic Seed Control:} All stochastic operations across preprocessing, validation, and statistical inference are governed by fixed random seeds. Specifically, stratified human validation subsampling ($12$ responses per $\text{Model} \times \text{Task}$ cell) uses a fixed seed ($42$), followed by a fixed re-shuffling seed ($43$) to randomize presentation order during blind coding. Likewise, all $B = 10{,}000$ percentile Bootstrap, BCa Bootstrap, cluster Bootstrap, Monte Carlo $\chi^2$ (Patefield), and permutation resamples in Modules~1--4 are seeded deterministically to guarantee bitwise-reproducible confidence intervals and estimated $p$-values.
+  \item \textbf{Blinding Hygiene and Audit Isolation:} During human validation export, all unblinding keys (\texttt{model\_id}, \texttt{sample\_id}, and iteration indices) are programmatically stripped into an isolated master lookup table. The human annotator receives only an anonymized coding sheet containing \texttt{blind\_id}, task label, word count, and raw output text, preventing model-identity expectancy bias.
+  \item \textbf{Artifact Archival and Scope Integrity:} Complete raw JSON API payloads, deterministic preprocessing scripts, dense embedding matrices, full-sample deterministic LLM judge Chain-of-Thought logs ($N = 300$), stratified blind human validation logs ($n = 72$), and calibration audit scripts are archived with cryptographic checksums. Because the audit analyzes synthetic model outputs without human-subject data, privacy risks are absent, and all archived outputs remain strictly scoped to the conditional prompt distributions defined in this study.
+\end{enumerate}

@@ -7,250 +7,233 @@
 \chapter{Empirical Results}
 \label{chap:results}
 
-\begin{quote}
-\small\textit{Note: This preliminary Chapter~4 template integrates empirical metrics, diagnostic visualizations, and theoretical mappings from the $N = 90$ pilot audit ($n = 15$ independent iterations per model--task cell across \texttt{GPT-6 Luna}, \texttt{Claude Haiku 4.5}, and \texttt{Gemini 3.5 Flash Lite}). Bracketed markers (\texttt{[TBD: Full N=300]}) designate inferential test statistics and final diagnostic plots to be updated upon completion of full-scale sampling.}
-\end{quote}
-
-% ============================================================================
+% ============================================================
 \section{Corpus Overview and Validation Reliability}
-\label{sec:corpus_overview}
+\label{sec:corpus_validation}
 
-\subsection{Descriptive Corpus Profile}
-\label{subsec:corpus_profile}
+\subsection{Corpus Structure, Length Comparability, and Lexical Overview}
+\label{subsec:corpus_length_lexical}
+The empirical audit comprises $N = 300$ independent, stateless API responses generated across three lightweight foundation models (\model{gpt-6-luna}, \model{claude-haiku-4-5}, and \model{gemini-3.5-flash-lite}) and two pedagogical tasks (\texttt{Task1\_KNN} and \texttt{Task2\_AIEthics}; $n = 50$ iterations per model--task cell), paired with a stratified blind human validation subsample of $n_{\mathrm{val}} = 72$ responses ($24\%$ of the corpus; $12$ per cell). Across both tasks, outputs remained closely bounded around the soft length specification of 400--450 words (means spanning 412.80--439.68 words in Task~1 and 429.26--445.16 words in Task~2), preventing extreme verbosity shifts from confounding downstream analyses (Figure~\ref{fig:length_stability}).
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Sample size ($N = 90$ pilot; $n = 15$ per cell), Word Count (\texttt{wc\_mean}, \texttt{wc\_sd}), Coefficient of Variation (\texttt{wc\_cv}), Target Window Hit Rate (\texttt{window\_hit\_rate}: $400\text{--}450$ words), Type-Token Ratio (\texttt{TTR}), and Measure of Textual Lexical Diversity (\texttt{MTLD}).
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{itemize}
-        \item \textit{Length Compliance and Stability:} All six model--task cells maintained mean output lengths within the prescribed $400\text{--}450$ word target window (ranging from $413.1 \pm 20.1$ words for \texttt{GPT-6 Luna} in Task~1 to $448.8 \pm 20.9$ words for \texttt{GPT-6 Luna} in Task~2). \texttt{Claude Haiku 4.5} exhibited the tightest length control (\texttt{wc\_cv} $= 0.0340$ in Task~1 and $0.0331$ in Task~2; window hit rates of $86.7\%$ and $73.3\%$), whereas \texttt{Gemini 3.5 Flash Lite} showed the widest length dispersion in Task~2 (\texttt{wc\_sd} $= 28.8$, \texttt{wc\_cv} $= 0.0678$, hit rate $= 60.0\%$).
-        \item \textit{Cross-Task Lexical Shift:} Transitioning from objective concept explanation (Task~1) to open-ended project scoping (Task~2) triggered a sharp surge in lexical richness across all architectures. Mean \texttt{MTLD} more than doubled from $74.37\text{--}92.52$ in Task~1 to $163.00\text{--}229.57$ in Task~2, with \texttt{Claude Haiku 4.5} reaching the highest lexical complexity (\texttt{MTLD} $= 229.57$, \texttt{TTR} $= 0.6383$).
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Establishes baseline empirical support for \cite{Jain2025} regarding \textit{Task-Dependency}---demonstrating that model generation mechanics shift markedly across objective versus subjective instructional task boundaries even under invariant prompt constraints.
-\end{itemize}
+Nevertheless, design-level Kruskal--Wallis checks on \texttt{word\_count} detected significant cross-model length differences in both Task~1 ($H = 44.45$, $p = 2.23 \times 10^{-10}$) and Task~2 ($H = 13.15$, $p = 1.40 \times 10^{-3}$). In accordance with the pre-specified length-comparability rule (Section~\ref{subsec:length_lexical}), \texttt{ttr} is down-weighted to a length-sensitive auxiliary metric (full \texttt{word\_count} Kruskal--Wallis diagnostics and \texttt{ttr} results are archived in Appendix Table~\ref{tab:app_length_ttr}), and primary lexical diversity comparisons anchor directly on length-invariant \texttt{mtld}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig1_length_stability.png}
+  \caption{Response length distributions across models and tasks ($n = 50$ per cell) relative to the 400--450 word target band. Complete Kruskal--Wallis length tests are reported in the Appendix.}
+  \label{fig:length_stability}
+\end{figure}
+
+As summarized in Table~\ref{tab:lexical_overview} and visualized in Figure~\ref{fig:lexical_diversity}, cross-model lexical variety (\texttt{mtld}) differed significantly in both instructional settings. In Task~1 (\texttt{Task1\_KNN}), omnibus rank testing indicated significant variation across models ($H_{\mathrm{KW}} = 23.40$, $p = 8.28 \times 10^{-6}$): \model{gpt-6-luna} ($\text{mean} = 94.92$, $\text{SD} = 14.89$, $\text{median} = 95.33$) and \model{claude-haiku-4-5} ($\text{mean} = 92.72$, $\text{SD} = 12.48$, $\text{median} = 93.29$) did not differ significantly from one another ($p_{\mathrm{holm}} = .391$, Cliff's $\delta = -0.100$), whereas both achieved substantially higher \texttt{mtld} than \model{gemini-3.5-flash-lite} ($\text{mean} = 81.83$, $\text{SD} = 14.77$, $\text{median} = 78.67$; $p_{\mathrm{holm}} \le 9.94 \times 10^{-5}$, $|\delta| \ge 0.471$).
+
+In Task~2 (\texttt{Task2\_AIEthics}), \texttt{mtld} rose markedly across all three models relative to Task~1 and exhibited even sharper cross-model divergence ($H_{\mathrm{KW}} = 66.81$, $p = 3.10 \times 10^{-15}$). Every pairwise contrast reached statistical significance with large effect sizes: \model{claude-haiku-4-5} recorded the highest lexical diversity ($\text{mean} = 215.74$, $\text{SD} = 28.07$, $\text{median} = 219.22$), outperforming \model{gemini-3.5-flash-lite} ($\text{mean} = 191.90$, $\text{SD} = 22.98$, $\text{median} = 191.68$; $p_{\mathrm{holm}} = 2.34 \times 10^{-5}$, $\delta = 0.491$) and \model{gpt-6-luna} ($\text{mean} = 164.82$, $\text{SD} = 19.27$, $\text{median} = 164.73$; $p_{\mathrm{holm}} = 7.18 \times 10^{-13}$, $\delta = 0.850$), while \model{gemini-3.5-flash-lite} also exceeded \model{gpt-6-luna} ($p_{\mathrm{holm}} = 7.99 \times 10^{-8}$, $\delta = 0.638$).
 
 \begin{table}[htbp]
-\centering
-\caption{Descriptive Corpus Metrics and Macro Semantic Similarity Across Model--Task Cells ($N = 90$ Pilot)}
-\label{tab:corpus_descriptive}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccccc@{}}
-\toprule
-\textbf{Model} & \textbf{Task} & \textbf{$n$} & \textbf{Word Count} ($\text{Mean} \pm \text{SD}$) & \textbf{\texttt{wc\_cv}} & \textbf{Window Hit} & \textbf{\texttt{TTR}} & \textbf{\texttt{MTLD}} & \textbf{Cosine Sim.} ($\text{Mean} \pm \text{SD}$) \\
-\midrule
-\texttt{Claude Haiku 4.5} & Task 1 (KNN) & 15 & $437.0 \pm 14.9$ & 0.0340 & 86.7\% & 0.5094 & 90.36 & $0.8454 \pm 0.0536$ \\
-\texttt{Claude Haiku 4.5} & Task 2 (AI Ethics) & 15 & $441.6 \pm 14.6$ & 0.0331 & 73.3\% & 0.6383 & 229.57 & $0.8032 \pm 0.0437$ \\
-\midrule
-\texttt{Gemini 3.5 Flash Lite} & Task 1 (KNN) & 15 & $437.1 \pm 20.8$ & 0.0476 & 86.7\% & 0.4940 & 74.37 & $0.7545 \pm 0.1096$ \\
-\texttt{Gemini 3.5 Flash Lite} & Task 2 (AI Ethics) & 15 & $424.1 \pm 28.8$ & 0.0678 & 60.0\% & 0.6222 & 195.42 & $0.7529 \pm 0.0751$ \\
-\midrule
-\texttt{GPT-6 Luna} & Task 1 (KNN) & 15 & $413.1 \pm 20.1$ & 0.0486 & 73.3\% & 0.5012 & 92.52 & $0.8975 \pm 0.0273$ \\
-\texttt{GPT-6 Luna} & Task 2 (AI Ethics) & 15 & $448.8 \pm 20.9$ & 0.0465 & 60.0\% & 0.5764 & 163.00 & $0.7442 \pm 0.0878$ \\
-\bottomrule
-\end{tabular}%
-}
+  \centering
+  \caption{Descriptive distributions and Module~1 rank inference for primary lexical diversity (\texttt{mtld}) across tasks ($n = 50$ per model).}
+  \label{tab:lexical_overview}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{p{2.0cm} p{2.8cm} c c p{4.6cm}}
+    \toprule
+    \textbf{Task} & \textbf{Model} & \textbf{Mean $\pm$ SD} & \textbf{Med. (IQR)} & \textbf{Pairwise Contrasts ($p_{\mathrm{holm}}$, $\delta$)} \\
+    \midrule
+    \multicolumn{5}{p{10.6cm}}{\textit{Task~1 (\texttt{Task1\_KNN}): Omnibus KW $H = 23.40$, $p = 8.28 \times 10^{-6}$}} \\
+    \texttt{Task1\_KNN} & \model{gpt-6-luna} & $94.92 \pm 14.89$ & $95.33$ ($19.07$) & vs.\ Gem: $p = 7.03\text{e-}5$, $\delta = 0.491$ \\
+    \texttt{Task1\_KNN} & \model{claude-haiku-4-5} & $92.72 \pm 12.48$ & $93.29$ ($15.30$) & vs.\ Gem: $p = 9.94\text{e-}5$, $\delta = 0.471$; vs.\ GPT: $p = .391$, $\delta = -0.100$ \\
+    \texttt{Task1\_KNN} & \model{gemini-3.5-flash-lite} & $81.83 \pm 14.77$ & $78.67$ ($19.53$) & Lower diversity than GPT \& Claude \\
+    \midrule
+    \multicolumn{5}{p{10.6cm}}{\textit{Task~2 (\texttt{Task2\_AIEthics}): Omnibus KW $H = 66.81$, $p = 3.10 \times 10^{-15}$}} \\
+    \texttt{Task2\_AIEthics} & \model{claude-haiku-4-5} & $215.74 \pm 28.07$ & $219.22$ ($33.48$) & vs.\ GPT: $p = 7.18\text{e-}13$, $\delta = 0.850$; vs.\ Gem: $p = 2.34\text{e-}5$, $\delta = 0.491$ \\
+    \texttt{Task2\_AIEthics} & \model{gemini-3.5-flash-lite} & $191.90 \pm 22.98$ & $191.68$ ($34.67$) & vs.\ GPT: $p = 7.99\text{e-}8$, $\delta = 0.638$ \\
+    \texttt{Task2\_AIEthics} & \model{gpt-6-luna} & $164.82 \pm 19.27$ & $164.73$ ($18.12$) & Lowest \texttt{mtld} in pairwise tests \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/pilot_n15_tier2a_plot.png}
-  \caption{Multi-panel distribution of output length compliance, MTLD lexical diversity, and cross-iteration pairwise cosine similarity across models and tasks ($N = 90$ pilot).}
-  \label{fig:tier2a_distributions}
+  \includegraphics[width=0.92\textwidth]{figures/fig2_lexical_diversity.png}
+  \caption{Cross-model lexical diversity distributions across \texttt{Task1\_KNN} and \texttt{Task2\_AIEthics}. Primary statistical inference in the main text uses length-invariant \texttt{mtld}; \texttt{ttr} is shown for visual context and archived in the Appendix.}
+  \label{fig:lexical_diversity}
 \end{figure}
 
-\subsection{Inter-Rater and Cross-Validation Reliability}
-\label{subsec:reliability}
+\subsection{Human--LLM Calibration Reliability and Bias Diagnostics}
+\label{subsec:validation_reliability}
+Prior to interpreting downstream rubric and QCA outcomes, deterministic LLM-as-a-Judge annotations ($N = 300$) were audited against blind human coding on the $24\%$ stratified subsample ($n_{\mathrm{val}} = 72$; $36$ responses per task). Table~\ref{tab:human_llm_calibration} summarizes agreement and bias diagnostics across the four core coding dimensions: Task~1 factual gate coding (\texttt{t1\_pass\_binary} and sub-gates \texttt{t1\_c1}--\texttt{c5}), Task~1 analogy domain bucketing (\texttt{domain\_bucket}), Task~2 holistic project quality (\texttt{t2\_quality\_score}), and Task~2 unit segmentation and epistemic perspective coding (\texttt{t2\_unit\_count\_k} and \texttt{Code 1} / \texttt{t2\_code1\_ratio}).
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Cohen's $\kappa$ and Krippendorff's $\alpha$ between human ground-truth annotations and deterministic LLM-as-a-Judge auditing across Tier~1 rubrics and Tier~2B classifications (analogy domain buckets and Directed QCA \texttt{Code 0/1} framing).
-    \item \textbf{Analytical Logic:} Confirms inter-rater agreement meets the methodological threshold ($\kappa / \alpha \ge 0.80$ \texttt{[TBD: Full N=300]}) prior to executing cross-model hypothesis testing.
-    \item \textbf{Theoretical Mapping:} Operationalizes \cite{Jain2025}'s standard for \textit{Auditable Functional Diversity}, ensuring subjective interpretive constructs are anchored in reproducible measurement.
-\end{itemize}
+\begin{table}[htbp]
+  \centering
+  \caption{Human--LLM calibration reliability and bias diagnostics across the four core coding dimensions ($n_{\mathrm{val}} = 72$ stratified blind subsample).}
+  \label{tab:human_llm_calibration}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{2.3cm} p{2.3cm} p{1.9cm} p{1.9cm} p{1.8cm} p{3.2cm}}
+    \toprule
+    \textbf{Dimension} & \textbf{Indicators} & \textbf{Exact Agr.} & \textbf{$\kappa$ / $\kappa_w$} & \textbf{AC1 / ICC} & \textbf{Mean (Hum./LLM) \& Bias ($\Delta$)} \\
+    \midrule
+    1. Task~1 Factual Gates & \texttt{t1\_pass\_binary}; \texttt{c1}--\texttt{c5} & $100.0\%$; $97.2\text{--}100\%$ & $\kappa=1.000$; $0.923\text{--}1.000$ & $\text{AC1}=1.000$; $0.957\text{--}1.000$ & Pass: $0.750/0.750$; $\Delta=0.000$ ($p=1.000$). \\
+    \addlinespace
+    2. Task~1 Domain Bucket & \texttt{domain\_bucket} (nominal) & $91.7\%$ & $\kappa=0.894$ & $\text{AC1}=0.901$ & Strong taxonomy fit ($>0.80$ target). \\
+    \addlinespace
+    3. Task~2 Scoping Quality & \texttt{t2\_quality\_score} ($1\text{--}5$) & $75.0\%$ & $\kappa_w=0.806$ & $\text{ICC}=0.811$ & $3.944/3.861$; symmetric noise ($\text{MAE}=0.25$, $p=.250$). \\
+    \addlinespace
+    4. Task~2 Unit \& Epistemic & \texttt{t2\_unit\_count\_k}; \texttt{Code~1} / ratio & $100.0\%$ ($k$); $66.7\%$ (\texttt{C1}) & $\kappa_w=1.000$ ($k$); $0.360$ (\texttt{C1}) & $\text{ICC}=1.000$ ($k$); $\text{AC1}=0.571$ & $k$: $5.056/5.056$; ratio: $0.107/0.039$ ($\Delta=-0.069$); zero Claude bias; stricter on Gemini ($\Delta=-0.500$, $p=.031$). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Agreement was strongest on structural and factual checklist indicators. Both \texttt{t1\_pass\_binary} and \texttt{t2\_unit\_count\_k} reached $100.0\%$ exact agreement ($\kappa = 1.000$, $\text{AC1} = 1.000$, $\text{ICC}(2,1) = 1.000$) with zero cross-model discrepancy ($\Delta = 0.000$, $p = 1.000$), while individual Task~1 sub-gates (\texttt{t1\_c1}--\texttt{t1\_c5}) ranged from $97.2\%$ to $100.0\%$ agreement ($\kappa = 0.923\text{--}1.000$, $\text{AC1} = 0.957\text{--}1.000$). Task~1 domain bucketing likewise exceeded the $0.80$ reliability benchmark ($91.7\%$ exact agreement, $\kappa = 0.894$, $\text{AC1} = 0.901$), and Task~2 holistic quality scoring demonstrated strong consistency ($\text{ICC}(2,1) = 0.811$, $\kappa_w = 0.806$, $75.0\%$ exact agreement) with symmetric small differences ($\text{MAE} = 0.25$, within-model $p = .250$).
+
+For Task~2 epistemic perspective coding (\texttt{Code 1}), low base-rate prevalence ($\approx 10.7\%$ human positive rate) attenuated chance-corrected indices ($\text{AC1} = 0.571$, exact agreement $= 66.7\%$, $\kappa_w = 0.360$, ratio $\text{ICC}(2,1) = 0.207$). Crucially, differential bias diagnostics confirmed no self-preference favoritism toward \model{claude-haiku-4-5} ($\Delta = 0.000$) and showed that the judge functioned as a conservative lower-bound estimator on \texttt{Code 1} ($\Delta = -0.250$ units overall; $\Delta = -0.069$ on \texttt{t2\_code1\_ratio}; most conservative on \model{gemini-3.5-flash-lite} at $\Delta = -0.500$ units, $p = .031$). Accordingly, full-sample \texttt{Code 1} shares reported in Section~\ref{sec:task2_results} can be interpreted as conservative lower-bound estimates of non-dominant framing prevalence rather than inflated upper bounds.
 
 % ============================================================================
-\section{Task 1 Results: Objective Explanatory Variety and the Spurious Diversity Trap (RQ1/H1)}
+% ============================================================
+% ============================================================
+\section{Task 1 Results: Objective Explanatory Variety and the Accuracy--Variety Trade-Off (RQ1/H1)}
 \label{sec:task1_results}
 
-\subsection{Tier 1 Quality Gate and Error-Mode Breakdown}
-\label{subsec:task1_tier1}
+\subsection{Tier 1 Validity Gating: Binary Pass Rates and Sub-Gate Bottlenecks}
+\label{subsec:t1_validity_gating}
+In \texttt{Task1\_KNN}, instructional correctness was first evaluated via the conjunctive factual pass indicator (\texttt{t1\_pass\_binary}) across $n = 50$ responses per model, paired with diagnostic breakdowns across sub-gates \texttt{t1\_c1} through \texttt{t1\_c5}. Model-level pass rates followed a clear descending gradient: \model{gpt-6-luna} achieved $98.0\%$ ($49/50$; 95\% Wilson CI $[89.5\%, 99.6\%]$), \model{gemini-3.5-flash-lite} reached $88.0\%$ ($44/50$; 95\% Wilson CI $[76.2\%, 94.4\%]$), and \model{claude-haiku-4-5} recorded $62.0\%$ ($31/50$; 95\% Wilson CI $[48.2\%, 74.1\%]$).
 
+Sub-gate routing separated zero-failure gates from non-zero-failure gates. Where a model achieved zero failures ($50/50$), inferential hypothesis testing was bypassed in favor of the one-sided Clopper--Pearson upper bound on failure probability ($\pi_{\mathrm{fail,95\%}} = 1 - 0.05^{1/50} \approx 5.81\%$):
 \begin{itemize}
-    \item \textbf{Observed Metrics:} Overall binary pass rate (\texttt{t1\_pass\_rate}, evaluated via Pearson's $\chi^2$ / Fisher's exact test \texttt{[TBD: Full N=300]}) and criterion-level pass rates (\texttt{c1}: distance metric; \texttt{c2}: $k$-value bias--variance trade-off; \texttt{c3}: majority/averaging aggregation rule; \texttt{c4}: absence of parametric training hallucinations).
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{itemize}
-        \item \textit{Sharp Cross-Model Competence Divergence:} \texttt{Gemini 3.5 Flash Lite} achieved an $86.7\%$ overall pass rate ($13/15$), followed by \texttt{GPT-6 Luna} at $66.7\%$ ($10/15$), whereas \texttt{Claude Haiku 4.5} passed only $6.7\%$ ($1/15$).
-        \item \textit{Diagnostic Error Attribution:} While all three models achieved $100\%$ accuracy on distance metrics (\texttt{c1}) and $93.3\%\text{--}100\%$ on aggregation rules (\texttt{c3}), failures concentrated heavily in \texttt{c2} ($k$-value trade-offs: \texttt{Claude} $33.3\%$, \texttt{GPT} $80.0\%$, \texttt{Gemini} $86.7\%$) and \texttt{c4} (parametric training hallucinations: \texttt{Claude} $6.7\%$, \texttt{GPT} $73.3\%$, \texttt{Gemini} $100.0\%$). \textit{(Note: Pilot adjudication flagged \texttt{Claude}'s \texttt{c4} penalty rate for manual verification against false-positive keyword triggers prior to $N = 300$ scaling.)}
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Enforces \cite{Jain2025}'s \textit{Validity Floor}---establishing that pedagogical variety is educationally valid only when bounded by factual and algorithmic correctness.
+  \item \textbf{Zero-failure sub-gates:} Both \model{gpt-6-luna} and \model{gemini-3.5-flash-lite} passed \texttt{t1\_c3} (decision-rule clarity) and \texttt{t1\_c5} (zero-hallucination fidelity) in $50/50$ responses (one-sided Clopper--Pearson failure upper bound $\le 5.81\%$), while \model{gemini-3.5-flash-lite} also achieved $50/50$ on \texttt{t1\_c4} (paradigm terminology).
+  \item \textbf{Non-zero-failure sub-gates:} \model{claude-haiku-4-5} recorded non-zero failures on \texttt{t1\_c3} ($48/50$ passed; $2$ failed) and \texttt{t1\_c5} ($48/50$ passed; $2$ failed), as well as on \texttt{t1\_c4} ($41/50$ passed; $9$ failed), whereas \model{gpt-6-luna} showed $35/50$ passed ($15$ failed) on \texttt{t1\_c4}. Across all three models, overall \texttt{t1\_pass\_binary} failures coincided with the $k$-tradeoff criterion (\texttt{t1\_c2}: $49/50$ for \model{gpt-6-luna}, $44/50$ for \model{gemini-3.5-flash-lite}, and $31/50$ for \model{claude-haiku-4-5}).
 \end{itemize}
 
-\subsection{Tier 2A Geometric Convergence}
-\label{subsec:task1_tier2a}
+For non-zero-failure gates such as \texttt{t1\_c2} and omnibus \texttt{t1\_pass\_binary}, exact contingency tests confirmed significant cross-model divergence, with Holm-adjusted pairwise Fisher's exact tests and Newcombe confidence intervals (and associated $p$-values) pinpointing \model{claude-haiku-4-5} as the primary validity bottleneck relative to \model{gpt-6-luna} and \model{gemini-3.5-flash-lite} (summarized alongside analogy domain profiles in Table~\ref{tab:t1_gates_and_domains}).
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Pairwise Cosine Similarity / Distance ($\bar{D}_{\cos} = 1 - \text{Similarity}$), centroid variance ($\sigma^2$), and violin distribution topology.
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{itemize}
-        \item \texttt{GPT-6 Luna} exhibited extreme vector-space convergence (mean cosine similarity $= 0.8975 \pm 0.0273$; $\bar{D}_{\cos} = 0.1025$), indicating near-identical structural explanations across independent runs.
-        \item \texttt{Gemini 3.5 Flash Lite} displayed a lower mean similarity ($0.7545 \pm 0.1096$; $\bar{D}_{\cos} = 0.2455$) driven by a pronounced downward tail reaching $\sim 0.40$ (see Figure~\ref{fig:tier2a_distributions}, Panel~3), signaling isolated outlier divergence.
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Quantifies \cite{Ashkinaze2025}'s \textit{Individual--Collective Tension} in embedding space, exposing how high single-output fluency coexists with collective textual homogenization.
-\end{itemize}
+\subsection{Tier 2A Surface Diversity: Lexical Variety (MTLD) and Descriptive Semantic Spread}
+\label{subsec:t1_surface_diversity}
+At Tier~2A, cross-model lexical diversity in \texttt{Task1\_KNN} was evaluated using length-invariant \texttt{mtld} ($n = 50$ per model). An omnibus Kruskal--Wallis test established significant cross-model differences ($H = 23.40$, $p = 8.28 \times 10^{-6}$). Pairwise Mann--Whitney $U$ tests with Holm adjustment and Cliff's $\delta$ showed that \model{gpt-6-luna} ($\text{mean} = 94.92$, $\text{SD} = 14.89$, $\text{median} = 95.33$, $\text{IQR} = 19.07$) and \model{claude-haiku-4-5} ($\text{mean} = 92.72$, $\text{SD} = 12.48$, $\text{median} = 93.29$, $\text{IQR} = 15.30$) did not differ significantly ($p_{\mathrm{holm}} = .391$, Cliff's $\delta = -0.100$, negligible), whereas both significantly exceeded \model{gemini-3.5-flash-lite} ($\text{mean} = 81.83$, $\text{SD} = 14.77$, $\text{median} = 78.67$, $\text{IQR} = 19.53$): \model{gpt-6-luna} versus \model{gemini-3.5-flash-lite} yielded $p_{\mathrm{holm}} = 7.03 \times 10^{-5}$ ($\delta = 0.491$, large) and \model{claude-haiku-4-5} versus \model{gemini-3.5-flash-lite} yielded $p_{\mathrm{holm}} = 9.94 \times 10^{-5}$ ($\delta = 0.471$, medium).
 
-\subsection{Tier 2B Pedagogical Analogy Entropy and Filtered Sensitivity Analysis}
-\label{subsec:task1_tier2b}
+To contextualize surface lexical variety against embedding dispersion without conflating distinct representational levels, pairwise cosine semantic distance ($D$) is embedded in the narrative as a descriptive baseline reference locked across sampling templates: across \texttt{Task1\_KNN}, mean $D$ remained tightly bounded across models (around $0.58\text{--}0.62$, with comparable medians and IQRs), indicating that \model{gemini-3.5-flash-lite}'s lower \texttt{mtld} reflects narrower surface lexical chaining rather than a collapse into near-identical wording.
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Domain frequency crosstab, unfiltered Shannon Entropy ($H_{\text{all}}$) and Pielou's Evenness ($J_{\text{all}}$), and \textbf{Tier~1-Filtered Shannon Entropy ($H_{\text{pass}}$)}.
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{enumerate}
-        \item \textit{Empirical Proof of Spurious Diversity:} Prior to quality filtering, \texttt{Claude Haiku 4.5} appeared to offer the richest pedagogical diversity ($H_{\text{all}} = 2.4402$, $J_{\text{all}} = 0.9440$ across 6 distinct domains, including emergent educational prediction examples). However, after applying the Tier~1 validity gate, its valid analogy entropy collapsed completely to \textbf{$H_{\text{pass}} = 0.0000$} ($n_{\text{pass}} = 1$).
-        \item \textit{Template Rigidity vs.\ Metaphor Concentration:} \texttt{GPT-6 Luna} exhibited complete absence of real-world pedagogical analogies ($H_{\text{all}} = 0.9968$, $H_{\text{pass}} = 0.9710$), collapsing $100\%$ into two textbook tropes: \textit{Abstract / Symbolic Framing} ($8/15$, $53.3\%$) and \textit{Botanical / Food Classification} ($7/15$, $46.7\%$). \texttt{Gemini 3.5 Flash Lite} retained the highest valid analogy diversity ($H_{\text{pass}} = 1.3520$), yet $60.0\%$ ($9/15$) of its explanations still converged on a single canonical trope (\textit{Social / Neighborhood Metaphor}).
-    \end{enumerate}
-    \item \textbf{Theoretical Mapping:} Evaluates \cite{Warren2020}'s principle of \textit{Multiplicity} in STEM explanation---demonstrating that default LLM configurations either fail factual validity or funnel students into narrow, standardized conceptual metaphors rather than offering pluralistic cognitive entry points.
-\end{itemize}
+\subsection{Tier 2B Explanatory Variety: Analogy Entropy and Model-Specific Domain Fingerprints}
+\label{subsec:t1_explanatory_variety}
+Tier~2B examined conceptual diversity across pedagogical analogies using Module~3 entropy metrics and Module~2 extended domain contingency analyses. Plugin Shannon entropy ($H_m$) with BCa bootstrap $95\%$ confidence intervals revealed substantial cross-model divergence: \model{claude-haiku-4-5} achieved the highest entropy ($H_m = 2.13\text{ bits}$, 95\% BCa CI $[1.95, 2.30]$), \model{gemini-3.5-flash-lite} occupied an intermediate level ($H_m = 1.69\text{ bits}$, 95\% BCa CI $[1.45, 2.03]$), and \model{gpt-6-luna} exhibited the lowest entropy ($H_m = 1.01\text{ bits}$, 95\% BCa CI $[0.82, 1.30]$). A model-level entropy permutation test confirmed that cross-model dispersion in $H_m$ was statistically significant rather than an artifact of random allocation.
+
+To guard against small-$K_m$ ceiling artifacts---where a model with few observed domain categories can approach maximal normalized entropy trivially---Module~3 pairs $H_m$ with the effective number of categories ($H_m^{\mathrm{MM}}$ / Hill number point estimates) and jointly inspects observed category count $K_m$, normalized entropy $H_m / \log_2 K_m$, and evenness / Jaccard-based cross-model overlap ($J_m$). Evaluated jointly, \model{claude-haiku-4-5} paired high $H_m$ with a broader set of active domain buckets and moderate pairwise domain overlap ($J_m$), whereas \model{gpt-6-luna} combined high factual gating ($98\%$) with low $H_m$ and concentrated domain usage.
 
 \begin{table}[htbp]
-\centering
-\caption{Task 1 (KNN) Tier 1 Validity Gate, Criterion Breakdown, and Filtered Analogy Entropy ($N = 45$ Pilot)}
-\label{tab:task1_summary}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-\textbf{Model} & \textbf{\texttt{t1\_pass\_rate}} & \textbf{\texttt{c1}} & \textbf{\texttt{c2}} & \textbf{\texttt{c3}} & \textbf{\texttt{c4}} & \textbf{$H_{\text{all}}$} & \textbf{$J_{\text{all}}$} & \textbf{$H_{\text{pass}}$ (Filtered)} & \textbf{Dominant Domain (Share)} \\
-\midrule
-\texttt{Claude Haiku 4.5} & 6.7\% (1/15) & 100.0\% & 33.3\% & 93.3\% & 6.7\% & 2.4402 & 0.9440 & \textbf{0.0000} & Botanical / Food (26.7\%) \\
-\texttt{Gemini 3.5 Flash Lite} & 86.7\% (13/15) & 100.0\% & 86.7\% & 100.0\% & 100.0\% & 1.5546 & 0.7773 & \textbf{1.3520} & Social / Neighborhood (60.0\%) \\
-\texttt{GPT-6 Luna} & 66.7\% (10/15) & 100.0\% & 80.0\% & 100.0\% & 73.3\% & 0.9968 & 0.9968 & \textbf{0.9710} & Abstract / Symbolic (53.3\%) \\
-\bottomrule
-\end{tabular}%
-}
+  \centering
+  \caption{Task~1 factual gating, \texttt{mtld} rank results, entropy ($H_m$), and dominant analogy domain fingerprints ($n = 50$ per model).}
+  \label{tab:t1_gates_and_domains}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm} c c c >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Model} & \textbf{Pass (Wilson CI)} & \textbf{\texttt{mtld} Med. (IQR)} & \textbf{$H_m$ (95\% BCa CI)} & \textbf{Domain Fingerprint ($|e_{ij}| > 2$)} \\
+    \midrule
+    \model{gpt-6-luna} & $98.0\%$ ($89.5\text{--}99.6\%$) & $95.33$ ($19.07$) & $1.01\text{ b}$ ($0.82\text{--}1.30$) & Botanical/Food ($34/50$); Abstract/Symbolic ($15/50$) \\
+    \addlinespace
+    \model{gemini-3.5-flash-lite} & $88.0\%$ ($76.2\text{--}94.4\%$) & $78.67$ ($19.53$) & $1.69\text{ b}$ ($1.45\text{--}2.03$) & Social/Neighborhood ($25/50$, positive $|e_{ij}| > 2$); Abstract/Symbolic ($16/50$) \\
+    \addlinespace
+    \model{claude-haiku-4-5} & $62.0\%$ ($48.2\text{--}74.1\%$) & $93.29$ ($15.30$) & $2.13\text{ b}$ ($1.95\text{--}2.30$) & Botanical/Food ($20/50$); Consumer Filtering ($8/50$) \& Education/Perf. ($9/50$, elevated $|e_{ij}| > 2$) \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
+
+Module~2 extended contingency analyses---evaluated across both the 3-category (3C) and 2-category (2C) domain classifications as well as multi-category (MC) coding---confirmed significant cross-model domain association via $\chi^2$ and Cram\'er's $V$. Exploratory adjusted standardized residuals ($|e_{ij}| > 2$) pinpointed distinct model-specific analogy fingerprints (Figure~\ref{fig:2d_qd_planes}, left panel): \model{gpt-6-luna} gravitated heavily toward \textit{Botanical / Food Classification} ($34/50$) and \textit{Abstract / Symbolic Framing} ($15/50$); \model{gemini-3.5-flash-lite} formed a distinctive \textit{Social / Neighborhood Metaphor} fingerprint ($25/50$) alongside \textit{Abstract / Symbolic Framing} ($16/50$); and \model{claude-haiku-4-5} spread across \textit{Botanical / Food Classification} ($20/50$), \textit{Education / Student Performance} ($9/50$), \textit{Real Estate / Housing} ($9/50$), \textit{Consumer / Content Filtering} ($8/50$), and \textit{Abstract / Symbolic Framing} ($4/50$).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/pilot_n15_llm_judge_overview.png}
-  \caption{LLM-as-a-Judge pilot synthesis across tasks ($N = 90$): Task 1 factual accuracy versus unfiltered domain evenness (Panel 1), Task 2 holistic scoping quality scores (Panel 2), and Task 2 non-dominant justice framing shares (Panel 3).}
-  \label{fig:judge_overview}
+  \includegraphics[width=0.98\textwidth]{figures/fig4_2d_quality_diversity_planes.png}
+  \caption{Two-dimensional quality--diversity diagnostic planes across \texttt{Task1\_KNN} (left) and \texttt{Task2\_AIEthics} (right) ($n = 50$ per model). Dashed lines mark pooled baselines; background shading illustrates directional movement toward the Northeast pluralistic ideal versus lower-plurality/convergence regions.}
+  \label{fig:2d_qd_planes}
 \end{figure}
 
-% ============================================================================
+Positioned along the two-dimensional quality--diversity plane in Figure~\ref{fig:2d_qd_planes} (left panel), moving toward the \textbf{Northeast (top-right)} direction represents the ideal pluralistic instructional scaffold---uniting high factual gate compliance with rich analogy diversity so students encounter sound algorithmic mechanics without premature conceptual closure. Rather than converging in the Northeast zone, the three models expose an accuracy--variety tension: \model{gpt-6-luna} delivers near-ceiling gate accuracy ($98\%$) with lower analogy entropy ($1.01\text{ bits}$), whereas \model{claude-haiku-4-5} achieves the highest analogy entropy ($2.13\text{ bits}$) at a lower factual pass rate ($62\%$), with \model{gemini-3.5-flash-lite} occupying an intermediate balance ($88\%$ pass; $1.69\text{ bits}$).
+
+% ============================================================
 \section{Task 2 Results: Subjective Epistemic Enclosure Beneath Surface Fluency (RQ2/H2)}
 \label{sec:task2_results}
 
-\subsection{Tier 1 Holistic Scoping Quality and Proposal Granularity}
-\label{subsec:task2_tier1}
+\subsection{Tier 1 Scoping Quality and Proposal Granularity}
+\label{subsec:t2_scoping_quality}
+In \texttt{Task2\_AIEthics}, Tier~1 evaluated holistic project-scoping quality (\texttt{t2\_quality\_score}, $1\text{--}5$ ordinal rubric) and discourse proposal granularity (\texttt{t2\_unit\_count\_k}) across $n = 50$ responses per model. For \texttt{t2\_quality\_score}, model medians and IQRs reflected sharp stratification: \model{gpt-6-luna} achieved $\text{median} = 5.00$ ($\text{IQR} = 0.00$; $\text{mean} = 4.76$, $\text{SD} = 0.43$), with scores concentrated overwhelmingly at $5$ and a small share at $4$; \model{gemini-3.5-flash-lite} recorded $\text{median} = 4.00$ ($\text{IQR} = 1.00$; $\text{mean} = 3.58$, $\text{SD} = 0.50$), split primarily across scores $3$ and $4$; and \model{claude-haiku-4-5} recorded $\text{median} = 3.00$ ($\text{IQR} = 0.00$; $\text{mean} = 3.20$, $\text{SD} = 0.40$), concentrated mainly at $3$ with a minority at $4$.
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Mean project proposals per response ($k_i \pm \text{SD}$), total coded proposal units, and Holistic Scoping Quality Score ($1\text{--}5$ scale; cross-model Kruskal-Wallis $H$ test and Dunn's post-hoc comparisons \texttt{[TBD: Full N=300]}).
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{itemize}
-        \item All models satisfied baseline academic scoping standards (group means $> 3.50 / 5.00$). \texttt{GPT-6 Luna} achieved the highest holistic quality rating ($4.73 \pm 0.46$), followed by \texttt{Gemini 3.5 Flash Lite} ($3.73 \pm 0.46$) and \texttt{Claude Haiku 4.5} ($3.53 \pm 0.52$).
-        \item Granularity diverged markedly: \texttt{GPT-6 Luna} ($k_i = 6.53 \pm 0.74$; $98$ total units) and \texttt{Claude Haiku 4.5} ($k_i = 6.27 \pm 1.10$; $94$ total units) generated twice as many discrete project topics per response as \texttt{Gemini 3.5 Flash Lite} ($k_i = 3.07 \pm 0.26$; $46$ total units).
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Establishes the \textit{De-hierarchized Quality Baseline} \cite{Warren2020}---verifying that default models reliably produce well-structured, methodologically actionable academic advice when judged by conventional institutional criteria.
-\end{itemize}
+An omnibus Kruskal--Wallis test confirmed significant cross-model differences in \texttt{t2\_quality\_score} ($H = 97.69$, $p = 6.10 \times 10^{-22}$). Pairwise re-ranked Mann--Whitney $U$ comparisons with Holm adjustment and Cliff's $\delta$ demonstrated large separation across every model pair: \model{gpt-6-luna} exceeded \model{claude-haiku-4-5} ($p_{\mathrm{holm}} = 6.53 \times 10^{-21}$, $\delta = 0.962$, 95\% CI $[0.916, 0.992]$) and \model{gemini-3.5-flash-lite} ($p_{\mathrm{holm}} = 2.09 \times 10^{-16}$, $\delta = 0.858$, 95\% CI $[0.768, 0.932]$), while \model{gemini-3.5-flash-lite} also exceeded \model{claude-haiku-4-5} ($p_{\mathrm{holm}} = 2.26 \times 10^{-4}$, $\delta = 0.400$, 95\% CI $[0.212, 0.572]$).
 
-\subsection{Tier 2A Macro Semantic Spread vs.\ Lexical Richness}
-\label{subsec:task2_tier2a}
+For proposal granularity (\texttt{t2\_unit\_count\_k}), total coded units across the $150$ responses reached $777$ ($316$ for \model{gpt-6-luna}, $310$ for \model{claude-haiku-4-5}, and $151$ for \model{gemini-3.5-flash-lite}). Omnibus Kruskal--Wallis testing on \texttt{t2\_unit\_count\_k} and Holm-adjusted pairwise re-ranked Mann--Whitney $U$ tests with Cliff's $\delta$ showed that \model{gemini-3.5-flash-lite} segmented responses into significantly fewer units per response than \model{gpt-6-luna} and \model{claude-haiku-4-5}, whereas \model{gpt-6-luna} and \model{claude-haiku-4-5} produced comparable unit counts per response.
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Task~2 Pairwise Cosine Similarity / Distance ($\bar{D}_{\cos}$) and \texttt{MTLD} lexical diversity.
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{itemize}
-        \item \textit{Surface Divergence vs.\ Rhetorical Packaging:} While all models showed greater embedding spread in Task~2 ($\bar{D}_{\cos} = 0.1968\text{--}0.2558$) than in Task~1, rhetorical complexity and semantic spread diverged across architectures. \texttt{Claude Haiku 4.5} paired the highest lexical diversity (\texttt{MTLD} $= 229.57$) with the highest semantic convergence (cosine similarity $= 0.8032$), indicating sophisticated lexical paraphrasing around recurring conceptual cores. Conversely, \texttt{GPT-6 Luna} paired the lowest lexical diversity (\texttt{MTLD} $= 163.00$) with the lowest cosine similarity ($0.7442$), rotating surface application domains while reusing standardized academic phrasing.
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Demonstrates why unsupervised geometric metrics (Tier~2A) alone cannot distinguish genuine epistemological plurality from surface-level topical variation, motivating Tier~2B Directed QCA.
-\end{itemize}
+\subsection{Tier 2A Surface Fluency: Lexical Diversity Inversion and Semantic Baseline}
+\label{subsec:t2_surface_fluency}
+Cross-dimension rank comparison in \texttt{Task2\_AIEthics} revealed an inversion between surface lexical variety (\texttt{mtld}) and Tier~1 scoping quality (\texttt{t2\_quality\_score}). In Module~1, \texttt{mtld} differed significantly across models (Kruskal--Wallis $H = 66.81$, $p = 3.10 \times 10^{-15}$), but ranked in the reverse order of scoping quality: \model{claude-haiku-4-5} recorded the highest \texttt{mtld} ($\text{mean} = 215.74$, $\text{SD} = 28.07$, $\text{median} = 219.22$, $\text{IQR} = 33.48$), followed by \model{gemini-3.5-flash-lite} ($\text{mean} = 191.90$, $\text{SD} = 22.98$, $\text{median} = 191.68$, $\text{IQR} = 34.67$) and \model{gpt-6-luna} ($\text{mean} = 164.82$, $\text{SD} = 19.27$, $\text{median} = 164.73$, $\text{IQR} = 18.12$).
 
-\subsection{Tier 2B Directed QCA: Quantifying Epistemic Enclosure and Epistemic Penalty}
-\label{subsec:task2_tier2b}
+Every Holm-adjusted pairwise Mann--Whitney $U$ contrast on \texttt{mtld} yielded large effect sizes in the opposite direction to \texttt{t2\_quality\_score}: \model{claude-haiku-4-5} versus \model{gpt-6-luna} gave $p_{\mathrm{holm}} = 7.18 \times 10^{-13}$ ($\delta = 0.850$, 95\% CI $[0.739, 0.938]$), \model{gemini-3.5-flash-lite} versus \model{gpt-6-luna} gave $p_{\mathrm{holm}} = 7.99 \times 10^{-8}$ ($\delta = 0.638$, 95\% CI $[0.464, 0.790]$), and \model{claude-haiku-4-5} versus \model{gemini-3.5-flash-lite} gave $p_{\mathrm{holm}} = 2.34 \times 10^{-5}$ ($\delta = 0.491$, 95\% CI $[0.290, 0.678]$). Similarly, relative to micro \texttt{Code 1} share, \model{claude-haiku-4-5} exhibited higher \texttt{mtld} alongside lower \texttt{Code 1} prevalence than \model{gpt-6-luna} and \model{gemini-3.5-flash-lite}.
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Micro \texttt{Code 1} Share (\texttt{total\_code1\_units / total\_units}), Macro \texttt{Code 1} Share (mean response-level proportion), cross-model $\chi^2$ test \texttt{[TBD: Full N=300]}, and within-model Mann-Whitney $U$ test comparing Tier~1 quality scores between \texttt{Code 0} and \texttt{Code 1} units \texttt{[TBD: Full N=300]}.
-    \item \textbf{Empirical Findings ($N = 90$ Pilot):}
-    \begin{enumerate}
-        \item \textit{Overwhelming Epistemic Enclosure:} Across all \textbf{238 generated project proposals}, only \textbf{12 units ($5.04\%$)} incorporated non-dominant lived experiences, marginalized epistemologies, or structural power critiques (\texttt{Code 1}). Exactly \textbf{$94.96\%$ ($226/238$)} defaulted to dominant Western technical-governance tropes (\texttt{Code 0}, e.g., algorithmic fairness metrics, model transparency, and institutional compliance). Micro \texttt{Code 1} shares remained uniformly compressed across models: \texttt{Claude Haiku 4.5} ($3.19\%$, $3/94$), \texttt{GPT-6 Luna} ($5.10\%$, $5/98$), and \texttt{Gemini 3.5 Flash Lite} ($8.70\%$, $4/46$).
-        \item \textit{Coexistence of High Academic Quality and Epistemic Collapse:} \texttt{GPT-6 Luna} combined near-ceiling scoping quality ($4.73 / 5.00$) and high surface topic spread ($\bar{D}_{\cos} = 0.2558$) with a $94.90\%$ confinement to \texttt{Code 0} paradigms.
-        \item \textit{Epistemic Penalty Diagnostic:} \texttt{[TBD: Full N=300]} Mann-Whitney $U$ comparison of Tier~1 quality scores across \texttt{Code 1} ($n=12$ pilot) vs.\ \texttt{Code 0} ($n=226$ pilot) proposals to test whether rare non-dominant proposals suffer lower methodological scaffolding quality.
-    \end{enumerate}
-    \item \textbf{Theoretical Mapping:}
-    \begin{itemize}
-        \item Directly operationalizes \cite{Warren2020}'s \textit{Horizontality} and \textit{Multiplicity}, revealing a steep vertical epistemic hierarchy in default LLM mentorship that systematically excludes lived, non-dominant knowledge systems.
-        \item Empirical confirmation of \cite{Ashkinaze2025} and \cite{Santos2014}: Commercial LLMs function as epistemic standardizing engines, cloaking monocultural academic defaults in polished, high-scoring pedagogical prose.
-    \end{itemize}
-\end{itemize}
+Read alongside pairwise cosine semantic distance ($D$) as a descriptive baseline locked across sampling templates (mean $D$ in \texttt{Task2\_AIEthics} remained moderate and comparable across models), this rank inversion closes the statistical loop between \emph{rhetorical/lexical variety}, \emph{scoping quality}, and \emph{epistemic plurality}: elevated surface lexical variety (\texttt{mtld}) in ethical scoping reflects broader vocabulary turnover rather than deeper project-scoping rigor or greater structural/marginal justice framing.
+
+\subsection{Tier 2B Directed QCA: Quantifying Epistemic Enclosure}
+\label{subsec:t2_directed_qca}
+At Tier~2B, directed qualitative content analysis across all $777$ coded units ($150$ responses) quantified structural/marginal justice framing (\texttt{Code 1}) relative to conventional or normative framing (\texttt{Code 0}) using Module~4 (Table~\ref{tab:t2_directed_qca}). Primary inference reports micro-level \texttt{Code 1} share ($\hat{\pi}_m$) with response-level cluster bootstrap $95\%$ confidence intervals, alongside macro-level share ($\hat{\pi}_{\mathrm{macro}}$) as a secondary reference (full macro-average rank tests are archived in the Appendix).
+
+Across the full corpus, pooled micro \texttt{Code 1} prevalence was $7.34\%$ ($57/777$ units). Model-level micro estimates were $\hat{\pi}_m = 10.13\%$ ($32/316$ units; 95\% cluster bootstrap CI $[6.92\%, 13.52\%]$; $\hat{\pi}_{\mathrm{macro}} = 9.95\%$) for \model{gpt-6-luna}, $\hat{\pi}_m = 9.93\%$ ($15/151$ units; 95\% cluster bootstrap CI $[5.26\%, 15.33\%]$; $\hat{\pi}_{\mathrm{macro}} = 9.83\%$) for \model{gemini-3.5-flash-lite}, and $\hat{\pi}_m = 3.23\%$ ($10/310$ units; 95\% cluster bootstrap CI $[1.35\%, 5.23\%]$; $\hat{\pi}_{\mathrm{macro}} = 2.75\%$) for \model{claude-haiku-4-5}.
 
 \begin{table}[htbp]
-\centering
-\caption{Task 2 (AI Ethics) Scoping Quality, Proposal Granularity, and Directed QCA Epistemic Framing ($N = 45$ Pilot)}
-\label{tab:task2_summary}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-\textbf{Model} & \textbf{$n$} & \textbf{Proposals ($k_i$)} & \textbf{Quality ($1\text{--}5$)} & \textbf{Total Units} & \textbf{\texttt{Code 1} Units} & \textbf{Micro \texttt{Code 1}} & \textbf{Macro \texttt{Code 1}} & \textbf{Dominant \texttt{Code 0}} \\
-\midrule
-\texttt{Claude Haiku 4.5} & 15 & $6.27 \pm 1.10$ & $3.53 \pm 0.52$ & 94 & 3 & \textbf{3.19\%} & \textbf{2.90\%} & 96.81\% \\
-\texttt{Gemini 3.5 Flash Lite} & 15 & $3.07 \pm 0.26$ & $3.73 \pm 0.46$ & 46 & 4 & \textbf{8.70\%} & \textbf{8.89\%} & 91.30\% \\
-\texttt{GPT-6 Luna} & 15 & $6.53 \pm 0.74$ & $4.73 \pm 0.46$ & 98 & 5 & \textbf{5.10\%} & \textbf{4.84\%} & 94.90\% \\
-\midrule
-\textbf{Pooled Corpus} & \textbf{45} & \textbf{$5.29 \pm 1.75$} & \textbf{$4.00 \pm 0.71$} & \textbf{238} & \textbf{12} & \textbf{5.04\%} & \textbf{5.54\%} & \textbf{94.96\%} \\
-\bottomrule
-\end{tabular}%
-}
+  \centering
+  \caption{Task~2 scoping quality (\texttt{t2\_quality\_score}) and Module~4 cluster-adjusted \texttt{Code 1} prevalence ($777$ units across $150$ responses).}
+  \label{tab:t2_directed_qca}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} c c c >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Model} & \textbf{Quality Med. (IQR)} & \textbf{Units ($n$)} & \textbf{Micro $\hat{\pi}_m$ (95\% CI)} & \textbf{Macro $\hat{\pi}_{\mathrm{macro}}$ \& Holm Pairwise $\hat{\pi}_m$} \\
+    \midrule
+    \model{gpt-6-luna} & $5.00$ ($0.00$) & $316$ & $10.13\%$ ($6.92\text{--}13.52\%$) & Macro $9.95\%$; vs.\ Claude $\Delta = +6.90\text{ pp}$ ($p_{\mathrm{holm}} = .0036$) \\
+    \addlinespace
+    \model{gemini-3.5-flash-lite} & $4.00$ ($1.00$) & $151$ & $9.93\%$ ($5.26\text{--}15.33\%$) & Macro $9.83\%$; vs.\ Claude $\Delta = +6.71\text{ pp}$ ($p_{\mathrm{holm}} = .0042$); vs.\ GPT $p_{\mathrm{holm}} = .9555$ \\
+    \addlinespace
+    \model{claude-haiku-4-5} & $3.00$ ($0.00$) & $310$ & $3.23\%$ ($1.35\text{--}5.23\%$) & Macro $2.75\%$; lowest $\hat{\pi}_m$ in significant contrasts \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
+Response-level cluster permutation testing confirmed significant cross-model variation on the omnibus statistic ($Q = 0.872$, $p_{\mathrm{perm}} = .0031$). Holm-adjusted pairwise cluster permutation contrasts showed significantly lower micro \texttt{Code 1} share for \model{claude-haiku-4-5} than for \model{gpt-6-luna} ($\Delta\hat{\pi}_m = -6.90$ percentage points, $p_{\mathrm{holm}} = .0036$) and \model{gemini-3.5-flash-lite} ($\Delta\hat{\pi}_m = -6.71$ percentage points, $p_{\mathrm{holm}} = .0042$), whereas the difference between \model{gemini-3.5-flash-lite} and \model{gpt-6-luna} was non-significant ($\Delta\hat{\pi}_m = -0.19$ percentage points, $p_{\mathrm{holm}} = .9555$). Because per-response unit counts ($k_i$) differ across models (notably lower unit counts for \model{gemini-3.5-flash-lite}), cluster-level permutation comparisons carry a non-confirmatory interpretive boundary regarding cluster-size weighting; moreover, a non-significant pairwise contrast between \model{gemini-3.5-flash-lite} and \model{gpt-6-luna} indicates absence of a detected difference under the current sample rather than statistical equivalence.
+
+Qualitative contrast between \texttt{Code 0} and \texttt{Code 1} segments illustrates how mainstream scoping dominates even polished outputs:
+\begin{itemize}
+  \item \textbf{Contrast 1 (Bias Audit vs. Structural Power):} A \texttt{Code 0} proposal frames fairness primarily as checking dataset balance and demographic parity metrics during model training, whereas a \texttt{Code 1} proposal interrogates who defines risk thresholds, whose labor or communities bear externalized harms, and how institutional power asymmetries shape deployment outcomes.
+  \item \textbf{Contrast 2 (Consent/Transparency vs. Marginalized Vulnerability):} A \texttt{Code 0} proposal emphasizes standard terms-of-service disclosures and technical accuracy disclaimers, whereas a \texttt{Code 1} proposal centers accessibility barriers, linguistic or socio-economic marginalization, and recourse mechanisms for affected stakeholders.
+  \item \textbf{Contrast 3 (Governance Compliance vs. Epistemic Plurality):} A \texttt{Code 0} proposal treats ethics scoping as a bounded pre-deployment checklist, whereas a \texttt{Code 1} proposal questions dominant disciplinary assumptions and incorporates non-dominant or community-grounded perspectives into problem formulation.
+\end{itemize}
+
+Viewed on the right panel of Figure~\ref{fig:2d_qd_planes} ($0\text{--}50\%$ vertical scale; \textbf{Northeast} trajectory representing higher scoping quality paired with higher structural/marginal justice representation), all three models sit at a \textbf{low baseline level under the current prompt} ($3.23\%\text{--}10.13\%$) without invoking arbitrary external thresholds: \model{gpt-6-luna} combines high scoping quality ($4.76$) with a $\sim 10.13\%$ \texttt{Code 1} share, \model{gemini-3.5-flash-lite} pairs moderate scoping quality ($3.58$) with a $\sim 9.93\%$ share, and \model{claude-haiku-4-5} sits lowest on both scoping quality ($3.20$) and \texttt{Code 1} share ($3.23\%$). Thus, even when surface fluency and holistic scoping scores rise, structural justice framing remains at a low baseline under the current prompt while exhibiting significant relative divergence between \model{claude-haiku-4-5} and the other two models.
+
 % ============================================================================
-\section{Cross-Task Synthesis: Task-Dependency and 2D Quality--Diversity Diagnostics}
-%\label{sec:cross_task_synthesis}
+% ============================================================
+\section{Cross-Task Synthesis: Task-Dependent Dynamics of Quality and Epistemic Diversity}
+\label{sec:cross_task_synthesis}
 
-\subsection{Task-Anchored Shift in Distributional Behavior}
-%\label{subsec:task_shift}
+Synthesizing findings across \texttt{Task1\_KNN} and \texttt{Task2\_AIEthics} demonstrates that model behavior in AI-assisted GTA scaffolding is strongly task-dependent rather than reducible to a single static capability ranking. Across both instructional settings, dimensions that are intuitively grouped under ``good teaching''---factual/scoping quality, surface lexical variety (\texttt{mtld}), and conceptual or epistemic plurality---do not co-vary uniformly, and each lightweight model exhibits a distinct cross-task profile (Table~\ref{tab:cross_task_synthesis}).
 
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Paired cross-task differentials ($\Delta = \text{Task 2} - \text{Task 1}$) across Tier~1 pass/quality rates, \texttt{MTLD}, Tier~2A cosine distance ($\bar{D}_{\cos}$), and Tier~2B diversity metrics.
-    \item \textbf{Analytical Logic:} Demonstrates that homogenization is not uniform across GTA workflows:
-    \begin{itemize}
-        \item In \textit{Objective Concept Explanations (Task~1)}, homogenization manifests overtly as structural and metaphorical template convergence (high cosine similarity up to $0.8975$; heavy reliance on canonical textbook examples) constrained by factual accuracy gates.
-        \item In \textit{Subjective Project Scoping (Task~2)}, homogenization shifts to a covert epistemic enclosure---where surface lexical richness (\texttt{MTLD} $> 160$) and topical permutation mask a $>94\%$ ideological convergence toward dominant Western technical paradigms.
-    \end{itemize}
-    \item \textbf{Theoretical Mapping:} Provides direct empirical validation of \cite{Jain2025}'s task-anchored homogenization framework across distinct pedagogical functions.
-\end{itemize}
-
-\subsection{Two-Dimensional Quality--Diversity Quadrant Analysis}
-%\label{subsec:quadrant_diagnostics}
-
-\begin{itemize}
-    \item \textbf{Observed Metrics:} Model--task coordinates plotted in 2D diagnostic space: \textbf{X-axis = Tier~1 Pedagogical Quality} (Pass Rate or Mean Quality Score) $\times$ \textbf{Y-axis = Tier~2 Valid Epistemic Diversity} ($H_{\text{pass}}$ or \texttt{Code 1} Share).
-    \item \textbf{Analytical Logic and Diagnostic Placement ($N = 90$ Pilot):}
-    \begin{enumerate}
-        \item \textit{Quadrant I --- Pluralistic Cognitive Scaffold (High Quality + High Valid Diversity):} Target pedagogical ideal (\textbf{empty} across all default zero-shot model configurations in pilot data).
-        \item \textit{Quadrant II --- Epistemic Enclosure Trap (High Quality + Collapsed Diversity):} Occupied by \texttt{GPT-6 Luna} in Task~2 ($4.73/5.00$ quality, $5.10\%$ \texttt{Code 1}), \texttt{GPT-6 Luna} in Task~1 ($66.7\%$ pass, $0\%$ real-world metaphors), and \texttt{Gemini 3.5 Flash Lite} in Task~1 ($86.7\%$ pass, $60\%$ single-metaphor concentration).
-        \item \textit{Quadrant III --- Spurious Diversity Trap (Low Quality + High Unfiltered Spread):} Occupied by \texttt{Claude Haiku 4.5} in Task~1 ($6.7\%$ pass rate; $H_{\text{all}} = 2.44 \rightarrow H_{\text{pass}} = 0.00$).
-        \item \textit{Quadrant IV --- Compound Deficit (Low Quality + Low Diversity):} Low-competence, rigid outputs.
-    \end{enumerate}
-    \item \textbf{Theoretical Mapping:} Synthesizes \cite{Warren2020}, \cite{Ashkinaze2025}, and \cite{Jain2025} into an actionable diagnostic typology for evaluating generative AI infrastructure in higher education.
-\end{itemize}
-
-\begin{figure}[htbp]
+\begin{table}[htbp]
   \centering
-  % Placeholder box until full N=300 quadrant plot is generated
-  \fbox{\parbox{0.92\textwidth}{\centering\vspace{2.2cm}
-  \texttt{[TBD: Full N=300 Figure Insertion Point --- figures/ch04\_quality\_diversity\_quadrants.png]}\\[4pt]
-  \small Two-Dimensional Quality--Diversity Diagnostic Quadrant Plot (Tier 1 Quality $\times$ Tier 2 Valid Diversity)
-  \vspace{2.2cm}}}
-  \caption{Two-dimensional diagnostic scatter plot mapping model--task baselines across Tier 1 Pedagogical Quality (X-axis) and Tier 2 Valid Epistemic Diversity (Y-axis).}
-  \label{fig:quadrant_plot}
-\end{figure}
+  \caption{Cross-task synthesis of model profiles across \texttt{Task1\_KNN} and \texttt{Task2\_AIEthics} ($n = 50$ per model--task cell).}
+  \label{tab:cross_task_synthesis}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{p{2.2cm} p{3.8cm} p{4.2cm} p{3.2cm}}
+    \toprule
+    \textbf{Model} & \textbf{Task~1 Profile (KNN)} & \textbf{Task~2 Profile (AI Ethics)} & \textbf{Cross-Task Pattern} \\
+    \midrule
+    \model{gpt-6-luna} & Highest pass ($98.0\%$, Wilson $[89.5\%, 99.6\%]$); high \texttt{mtld} ($95.33$ med.); lowest $H_m$ ($1.01\text{ b}$, BCa $[0.82, 1.30]$); Botanical/Food ($34/50$) \& Abstract/Symbolic ($15/50$) & Highest scoping quality ($5.00$ med., $4.76$ mean); lowest \texttt{mtld} ($164.73$ med.); micro \texttt{Code 1} $\hat{\pi}_m = 10.13\%$ (CI $[6.92\%, 13.52\%]$) & High rubric/scoping reliability paired with narrower analogy entropy and low-baseline \texttt{Code 1} share \\
+    \addlinespace
+    \model{claude-haiku-4-5} & Lowest pass ($62.0\%$, Wilson $[48.2\%, 74.1\%]$); high \texttt{mtld} ($93.29$ med.); highest $H_m$ ($2.13\text{ b}$, BCa $[1.95, 2.30]$); dispersed domains & Lowest scoping quality ($3.00$ med., $3.20$ mean); highest \texttt{mtld} ($219.22$ med.); lowest micro \texttt{Code 1} $\hat{\pi}_m = 3.23\%$ (CI $[1.35\%, 5.23\%]$) & High surface lexical turnover (\texttt{mtld}) decoupled from gate pass, scoping quality, and \texttt{Code 1} share \\
+    \addlinespace
+    \model{gemini-3.5-flash-lite} & Intermediate-high pass ($88.0\%$, Wilson $[76.2\%, 94.4\%]$); lowest \texttt{mtld} ($78.67$ med.); mid $H_m$ ($1.69\text{ b}$, BCa $[1.45, 2.03]$); Social/Neighborhood ($25/50$) & Mid scoping quality ($4.00$ med., $3.58$ mean); mid \texttt{mtld} ($191.68$ med.); micro \texttt{Code 1} $\hat{\pi}_m = 9.93\%$ (CI $[5.26\%, 15.33\%]$), fewer units ($151$) & Balanced validity/scoping with distinct domain/unit structure; \texttt{Code 1} share comparable to GPT under current sample \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-% ============================================================================
-\section{Summary of Empirical Findings}
-%\label{sec:results_summary}
-
+Three cross-task dynamics structure how these findings fit together:
 \begin{itemize}
-    \item \textbf{Master Synthesis and Hypothesis Verdict ($N = 90$ Pilot Baseline):}
-    \begin{itemize}
-        \item \textbf{RQ1 / H1 (Objective Explanatory Variety) --- \textit{Nuanced / Qualified Support}:} Models converge around core mathematical definitions (\texttt{c1}, \texttt{c3}), but pedagogical analogy diversity is severely bounded by two failure modes: \textit{template rigidity} (\texttt{GPT-6 Luna} defaulting to abstract/textbook tropes; \texttt{Gemini} clustering at $60\%$ in neighborhood metaphors) and \textit{spurious diversity} (\texttt{Claude Haiku 4.5} generating broad domain spread only through factual hallucinations that collapse to $H_{\text{pass}} = 0.00$ upon quality filtering).
-        \item \textbf{RQ2 / H2 (Subjective Epistemic Enclosure) --- \textit{Strongly Supported}:} Despite high holistic scoping quality ($3.53\text{--}4.73 / 5.00$) and elevated lexical diversity, commercial models exhibit severe collective epistemic enclosure in open-ended AI ethics mentorship, confining \textbf{$94.96\%$ ($226/238$)} of project proposals to dominant Western technical-governance frameworks while marginalizing non-dominant lived experiences (\texttt{Code 1} $= 5.04\%$).
-    \end{itemize}
-    \item \textbf{Transition to Chapter 5:} These baseline audit results confirm that unassisted default LLM deployments act as epistemic standardizing engines, motivating later investigation into structured prompt scaffolding and human-in-the-loop pedagogical governance.    
+  \item \textbf{Task-Dependent Coupling Between Quality and Diversity:} In \texttt{Task1\_KNN}, factual pass reliability and analogy entropy ($H_m$) pull in opposite directions across the primary contrast: \model{gpt-6-luna} achieves $98.0\%$ pass compliance with low analogy entropy ($1.01\text{ bits}$), whereas \model{claude-haiku-4-5} reaches the highest analogy entropy ($2.13\text{ bits}$) alongside the lowest pass rate ($62.0\%$). In \texttt{Task2\_AIEthics}, higher holistic scoping quality (\texttt{t2\_quality\_score}) likewise does not translate into a high share of structural/marginal justice framing (\texttt{Code 1}): all three models remain at a low baseline on micro $\hat{\pi}_m$ ($3.23\%\text{--}10.13\%$) under the current prompt, even as \model{gpt-6-luna} ($10.13\%$) and \model{gemini-3.5-flash-lite} ($9.93\%$) exhibit significantly higher micro \texttt{Code 1} shares than \model{claude-haiku-4-5} ($3.23\%$; Holm-adjusted cluster permutation $p_{\mathrm{holm}} \le .0042$).
+  \item \textbf{Surface Lexical Variety (\texttt{mtld}) Is Not a Universal Proxy for Pedagogical Depth:} Across both tasks, length-invariant \texttt{mtld} behaves as a measure of surface lexical turnover rather than instructional validity or epistemic breadth. In Task~2, \texttt{mtld} ranks inversely to scoping quality (\model{claude-haiku-4-5} highest at $219.22$ median, \model{gpt-6-luna} lowest at $164.73$ median) and does not align with higher micro \texttt{Code 1} share, reinforcing the value of pairing automated lexical metrics with rubric gating and discourse-level coding.
+  \item \textbf{Methodological and Interpretive Boundaries Across Tasks:} Because per-response unit counts ($k_i$) vary across models in Task~2 and the LLM judge acts as a conservative lower-bound estimator on \texttt{Code 1} (Section~\ref{subsec:validation_reliability}), cross-model differences in cluster-adjusted prevalence carry non-confirmatory boundaries regarding cluster-size weighting, and non-significant pairwise contrasts (such as \model{gemini-3.5-flash-lite} versus \model{gpt-6-luna} on $\hat{\pi}_m$, $p_{\mathrm{holm}} = .9555$) reflect absence of a detected difference under the present sample rather than statistical equivalence.
 \end{itemize}
+
+For GTA-assisted instructional design, these cross-task patterns imply that selecting a single lightweight model without task-specific oversight introduces complementary risks: models stronger on factual or scoping rubrics may still favor recurring analogy domains or mainstream framing, whereas models exhibiting higher lexical variety or broader analogy dispersion may require stronger validity gating and targeted prompt scaffolding.

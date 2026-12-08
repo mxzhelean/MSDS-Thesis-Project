@@ -7,11 +7,11 @@
         box, minimum width=14.4cm, text width=13.8cm
     },
     trackAbox/.style={
-        box, minimum width=9.45cm, text width=9.0cm,
+        box, minimum width=9.45cm, text width=8.9cm,
         minimum height=1.65cm
     },
     colbox/.style={
-        box, minimum width=4.5cm, text width=4.1cm,
+        box, minimum width=4.5cm, text width=4.0cm,
         minimum height=1.65cm
     },
     tierbox/.style={
@@ -24,7 +24,7 @@
 
 % Stage 1: Theoretical Anchors
 \node[widebox, fill=gray!8] (theory) {
-    {\small\textbf{Theoretical Anchors}} %(Bridging Chapter 2 $\rightarrow$ Chapter 3)}}
+    {\small\textbf{Theoretical Anchors}}
     \\[3pt]
     \textbullet~\cite{Warren2020}: \textit{Multiplicity} \& \textit{Horizontality} \\
     \textbullet~\cite{Ashkinaze2025}: Individual Quality vs.\ Collective Diversity\\
@@ -34,7 +34,7 @@
 % Stage 2: Stateless API Sampling
 \node[widebox, below=0.75cm of theory] (sampling) {
     {\small\textbf{Stateless Zero-Shot API Sampling (Default Baseline Audit)}}\\[3pt]
-    3 Models (\texttt{GPT-4o}, \texttt{Claude 3.5 Sonnet}, \texttt{Gemini 1.5 Pro})
+    3 Models (\texttt{claude-haiku-4-5}, \texttt{gemini-3.5-flash-lite}, \texttt{gpt-6-luna})
     $\times$ 2 Tasks [Task 1: KNN (Cat.\ D) $\mid$ Task 2: AI Ethics (Cat.\ E)]\\
     $\times$ 50 Independent Iterations
     (No Personas / No Diversity Steering) $= 300$ Independent Outputs
@@ -54,35 +54,33 @@
 };
 
 % Stage 4: Two-Tier Analytics
-% Increased vertical separation from the Track row to 1.25 cm.
 \node[tierbox, below=1.25cm of trackA.south west, anchor=north west]
     (tier1) {
     {\small\textbf{Tier 1: Individual Quality}}\\
     \textit{(Validity Floor / Gate)}\\[5pt]
-    \textbullet~Task 1: Binary Checklist ($0/1$)\\[3pt]
+    \textbullet~Task 1: Binary Gate ($c_1\text{--}c_5$)\\[3pt]
     \textbullet~Task 2: Scoping Rubric ($1\text{--}5$)
 };
 
 \node[tierbox, right=0.45cm of tier1] (tier2b) {
     {\small\textbf{Tier 2B: Functional \&}}\\
-    {\small\textbf{Perspectival Variety (RQ1/H1)}}\\[5pt]
-    \textbullet~Task 1: Analogy Entropy ($H$)\\[3pt]
-    \textbullet~Task 2: Directed QCA ($0/1$)
+    {\small\textbf{Perspectival Variety}}\\[5pt]
+    \textbullet~Task 1: Analogy Entropy ($H_m$) \& Domain Profile\\[3pt]
+    \textbullet~Task 2: Directed QCA (Micro $\hat{\pi}_m$ / Macro)
 };
 
-\node[tierbox, right=0.45cm of tier2b] (tier2a) {
-    {\small\textbf{Tier 2A: Collective}}\\
-    {\small\textbf{Semantic Spread (RQ2/H2)}}\\[5pt]
+\node[tierbox, below=1.25cm of trackB] (tier2a) {
+    {\small\textbf{Tier 2A: Surface Lexical \&}}\\
+    {\small\textbf{Semantic Spread}}\\[5pt]
+    \textbullet~Lexical Variety (MTLD)\\[3pt]
     \textbullet~Sentence Embeddings\\[3pt]
-    \textbullet~Pairwise Cosine Dist.\ ($\bar{D}_{\cos}$)\\[3pt]
-    \textbullet~Centroid Variance ($\sigma^2$)
+    \textbullet~Descriptive Cosine Dist.\ ($\bar{D}_{\cos}$)
 };
 
 % Stage 5: Validation and Synthesis
 \node[widebox, fill=gray!8, below=0.75cm of tier2b] (synthesis) {
-    {\small\textbf{Unified Validation \& Epistemic Enclosure Synthesis}}\\[3pt]
-    \textbullet~Human Ground Truth + Deterministic LLM Cross-Validation Audit\\
-    %(Cohen's $\kappa$ / Krippendorff's $\alpha \ge 0.80$)
+    {\small\textbf{Audit Calibration \& Epistemic Enclosure Synthesis}}\\[3pt]
+    \textbullet~Deterministic LLM-as-a-Judge ($N = 300$) + Stratified Blind Human Validation ($n = 72$, $24\%$)\\
     \textbullet~Diagnosis: \textit{Pluralistic Cognitive Scaffold}
     (High Tier 1 + High Tier 2) vs.\
     \textit{Epistemic Enclosure}

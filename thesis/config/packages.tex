@@ -90,6 +90,14 @@
 % Add figures
 \usepackage{graphicx}
 \graphicspath{{figures/}}
+
+% Break-line formatting
+% \usepackage{silence}
+% \WarningFilter{hyphenat}{*****}
+% \usepackage[htt]{hyphenat}
+\usepackage{url} % 如果已经加载了 hyperref，这一行可以省掉
+\newcommand{\model}[1]{\nolinkurl{#1}}
+
 % ── Chapter-based packages ───────────────────────────
 
 % ch03
@@ -98,3 +106,6 @@
 
 % ch04
 \usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
