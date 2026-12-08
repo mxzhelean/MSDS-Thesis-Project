@@ -1,7 +1,6 @@
 % ============================================================
 %  chapters/ch06_conclusion.tex — Chapter 6: Conclusion
 % ============================================================
-
 % !TEX root = ../main.tex
 
 \chapter{Conclusion}
@@ -16,41 +15,28 @@ This thesis set out to audit the algorithmic risk of commercial Large Language M
 This study makes three primary methodological and empirical contributions at the intersection of educational data science and critical pedagogy:
 
 \begin{enumerate}
-    \item \textbf{A Two-Tier Upstream Epistemic Audit Framework:} Bridging normative educational theory \cite{Warren2020, Santos2014} with computational evaluation \cite{Ashkinaze2025, Jain2026}, this research introduces a dual-track, two-tier analytical pipeline. By pairing a criterion-referenced \textit{Validity Floor} (Tier~1) with multi-layered \textit{Collective Diversity} metrics (Tier~2A vector-space geometry and Tier~2B pedagogical analogy entropy and Directed QCA), the framework isolates authentic epistemological plurality from ungrounded textual variance.
-    \item \textbf{Empirical Diagnosis of Task-Anchored Homogenization:} Through stateless, zero-shot API sampling across leading commercial model families anchored in real-world campus deployment portals, this study demonstrates that algorithmic homogenization mutates across pedagogical task boundaries. In objective STEM explanations (Task~1), models bifurcate between rigid template convergence and factual hallucinations that create \textit{spurious diversity}. In subjective project scoping (Task~2), high academic fluency and lexical richness mask severe \textit{epistemic enclosure}, confining over $90\%$ of research recommendations to dominant Western technical-governance paradigms.
-    \item \textbf{An Actionable Diagnostic Typology for Higher Education:} Synthesizing individual pedagogical quality against collective epistemic diversity into a two-dimensional quadrant model, this research provides educators, instructional designers, and institutional AI governance committees with a concrete diagnostic tool to evaluate whether generative AI deployments act as \textit{pluralistic cognitive scaffolds} or \textit{monocultural knowledge funnels}.
+    \item \textbf{A Two-Tier Upstream Epistemic Audit Framework:} Bridging normative educational theory \textcite{Warren2020, Santos2014} with computational evaluation \textcite{Ashkinaze2025, Jain2026}, this research introduces a dual-track, two-tier analytical pipeline. By pairing a criterion-referenced \textit{Validity Floor} (Tier~1) with multi-layered \textit{Collective Diversity} metrics (Tier~2A lexical/semantic diagnostics and Tier~2B pedagogical analogy entropy and Directed QCA), the framework isolates authentic epistemological plurality from ungrounded textual variance.
+    \item \textbf{Empirical Diagnosis of Task-Anchored Homogenization:} Through stateless, zero-shot API sampling across three lightweight commercial models and two pedagogical tasks ($N = 300$), this study demonstrates that model behavior shifts across task boundaries. In \texttt{Task1\_KNN}, models exhibit an accuracy--variety trade-off and distinct domain fingerprints rather than uniform alignment between pass rates and analogy entropy. In \texttt{Task2\_AIEthics}, high surface lexical variety (\texttt{mtld}) and solid scoping scores coexist with a low baseline of structural/marginal justice framing (\texttt{Code 1}, $3.23\%\text{--}10.13\%$ micro share) under the current prompt.
+    \item \textbf{A Task-Level Division-of-Labor Diagnostic for Higher Education:} Linking empirical audit results to task-based perspectives on knowledge work gives instructors, GTAs, and governance committees a practical basis for distinguishing tasks where LLMs can accelerate routine drafting under rubric oversight from tasks where human critical judgment and epistemic plurality remain indispensable.
 \end{enumerate}
 
 % ============================================================================
-\section{Theoretical Implications}
+\section{Theoretical and Labor-Division Implications}
 \label{sec:conclusion_theory}
 
-The empirical findings of this audit carry substantial implications for both critical educational theory and computational AI evaluation:
+The empirical findings of this audit carry implications for critical educational theory, computational evaluation, and human--AI division of labor:
 
-First, this study demonstrates that normative epistemological principles---specifically \cite{Warren2020}'s constructs of \textit{Multiplicity} and \textit{Horizontality}---can be rigorously operationalized as auditable computational metrics without reducing complex pedagogical values to naive surface statistics. Crucially, our results prove that unsupervised geometric dispersion in high-dimensional embedding spaces (Tier~2A) is a necessary but insufficient proxy for epistemic diversity. Without quality gating (Tier~1) and theory-driven qualitative content coding (Tier~2B), surface-level lexical paraphrasing and factual errors can masquerade as genuine intellectual plurality.
+First, this study demonstrates that normative epistemological principles---\textcite{Warren2020}'s constructs of \textit{Multiplicity} and \textit{Horizontality}---can be operationalized through transparent computational and qualitative coding metrics without reducing pedagogy to surface statistics alone. In particular, our results show that elevated \texttt{mtld} or high analogy entropy does not automatically guarantee rubric fidelity or higher \texttt{Code 1} prevalence.
 
-Second, these findings extend \cite{Ashkinaze2025}'s individual--collective tension and \cite{Jain2026}'s task-dependency model into authentic higher education workflows. Standard post-training alignment pipelines optimize models for single-turn helpfulness, coherence, and institutional safety norms. While this optimization yields high individual response quality, it simultaneously compresses collective distributional variance. Consequently, commercial LLMs reproduce a vertical epistemic hierarchy \cite{Santos2014} in which standardized, dominant academic frameworks are presented as neutral defaults, while non-dominant lived experiences and structural critiques are systematically marginalized.
+Second, extending task-anchored homogenization research \textcite{Jain2025} and epistemic standardization critiques \textcite{Santos2014, Ashkinaze2025} to GTA workflows highlights why job-level replacement narratives obscure task-level complementarity. Across structured concept explanation and open-ended ethics scoping, unassisted defaults leave structural/marginal justice perspectives at a low baseline under the current prompt, positioning human GTAs as essential epistemic auditors and critical mentors who safeguard intellectual breadth.
 
 % ============================================================================
 \section{Future Research}
 \label{sec:conclusion_future}
 
-While this prerequisite system-level audit establishes an essential baseline for understanding default model behavior, several critical avenues remain for future investigation:
+Because this prerequisite system-level audit establishes a reproducible baseline for unassisted LLM outputs without introducing a human comparison cohort, a natural next step is a \emph{Human-vs.-LLM Paired Task-Level Benchmark} in which practicing human GTAs and audited LLMs complete matched versions of \texttt{Task1\_KNN} (structured concept explanation and analogies) and \texttt{Task2\_AIEthics} (open-ended project scoping) under blind evaluation conditions. Experienced instructional raters can compare human GTAs and LLMs side by side across conceptual accuracy, analogy creativity, and structural/marginal justice diversity (\texttt{Code 1}), testing task-level comparative advantage empirically and clarifying where human--AI complementarity is strongest in higher education labor.
 
-\subsection{Dimension B: Downstream Student Cognitive Agency}
-\label{subsec:future_dimension_b}
-
-Having isolated and quantified the upstream epistemic environment (Dimension~A), future empirical studies must reintroduce human-in-the-loop classroom complexity to examine Dimension~B: how students actually interpret, negotiate, or resist LLM-generated mentoring. Controlled mixed-methods experiments and think-aloud protocols should investigate whether exposure to epistemically enclosed AI outputs narrows students' subsequent problem framing, or whether structured critical AI literacy interventions enable learners to actively interrogate and diversify default model suggestions.
-
-\subsection{Multi-Turn Conversational Dynamics}
-\label{subsec:future_multiturn}
-
-The present audit relied on stateless, zero-shot sampling to capture unassisted baseline distributions. However, authentic GTA--student mentoring unfolds iteratively over multi-turn dialogues. Future work should extend this computational audit to simulated and naturalistic multi-turn trajectories to analyze whether follow-up student questioning mitigates initial epistemic enclosure or, conversely, whether sycophantic alignment and context drift further reinforce dominant baseline narratives over extended sessions.
-
-\subsection{Expanded Model Architectures, Prompt Scaffolding, and Multilingual Contexts}
-\label{subsec:future_expansion}
-
-Finally, subsequent research should broaden the technical and cultural scope of the audit. Comparing proprietary frontier models against open-weight architectures (e.g., \texttt{Llama} and \texttt{DeepSeek} families) will clarify how distinct pre-training corpora and open alignment recipes affect epistemic diversity. Additionally, systematic prompt-engineering experiments are needed to test whether explicit pedagogical scaffolding---such as persona-free perspectival prompting or rubric-anchored system instructions---can reliably shift commercial models into the \textit{Pluralistic Cognitive Scaffold} quadrant. Expanding task taxonomies across non-English and cross-cultural academic contexts will further illuminate how linguistic defaults interact with global epistemic plurality.
+Building on this paired benchmark, future studies should also examine Dimension~B in live or simulated instructional settings---tracking how students interpret, adopt, or contest AI-generated explanations and project scopes---and extend the audit from stateless single-turn generation to multi-turn tutoring and mentorship dialogues where follow-up questioning or sycophantic drift may reshape conceptual and epistemic diversity over time. Finally, subsequent research should compare proprietary and open-weight models across updated releases, evaluate structured prompt scaffolding designed to improve rubric fidelity and \texttt{Code 1} representation, and expand task taxonomies across non-English and cross-cultural academic contexts.
 
 \vspace{1em}
-\noindent Ultimately, as generative AI becomes embedded as routine instructional infrastructure in higher education, safeguarding intellectual diversity requires treating epistemic pluralism not as an emergent byproduct of model scale, but as an explicit design and governance imperative.
+\noindent Ultimately, as generative AI becomes embedded in higher education teaching workflows, sustaining intellectual pluralism depends on pairing task-specific model oversight with the irreplaceable pedagogical and critical agency of humanization in place.
