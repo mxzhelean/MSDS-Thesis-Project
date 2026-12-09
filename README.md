@@ -7,8 +7,8 @@
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Stage-N=15%20Batch%20Validation-orange.svg)]()
-[![Overleaf Sync](https://img.shields.io/badge/Overleaf-Git%20Subtree-green.svg)]()
+[![Status](https://img.shields.io/badge/Stage-Full%20Corpus%20N=50%20Freeze-brightgreen.svg)]()
+[![Overleaf Sync](https://img.shields.io/badge/Overleaf-Git%20Subtree-orange.svg)]()
 [![Project Board](https://img.shields.io/badge/Project%20Board-Live%20Sprint%20Roadmap-blue?logo=github)](https://github.com/users/mxzhelean/projects/4)
 
 
