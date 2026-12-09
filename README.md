@@ -9,6 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Stage-N=15%20Batch%20Validation-orange.svg)]()
 [![Overleaf Sync](https://img.shields.io/badge/Overleaf-Git%20Subtree-green.svg)]()
+[![Project Board](https://img.shields.io/badge/Project%20Board-Live%20Sprint%20Roadmap-blue?logo=github)](https://github.com/users/mxzhelean/projects/4)
+
 
 This repository hosts the computational audit pipeline, empirical corpora, evaluation benchmarks, and publication manuscript for auditing epistemic enclosure in foundation models deployed within higher education settings.
 
@@ -16,11 +18,12 @@ The project adopts a modular, reproducible research architecture. The design dec
 
 <p align="center">
   <a href="#research-roadmap--milestones-nov--dec-2026"><b>🗓️ Roadmap</b></a> •
+  <a href="#interactive-project-management--sprint-views"><b>📋 Project Views</b></a> •
+  <a href="#high-level-repository-architecture"><b>🏛️ Architecture</b></a>  <br>
   <a href="#cross-audit-pipeline-architecture"><b>🔬 Audit Pipeline</b></a> •
   <a href="#-end-to-end-data-lifecycle--provenance"><b>🔄 Data Lifecycle</b></a> •
-  <a href="#high-level-repository-architecture"><b>🏛️ Architecture</b></a> •
-  <a href="#quickstart--reproducibility-runbook"><b>⚡ Quickstart</b></a> •
-  <a href="#git--overleaf-sync-workflow"><b>🔄 Overleaf Sync</b></a>
+  <a href="#git--overleaf-sync-workflow"><b> Overleaf Sync</b></a> •
+  <a href="#quickstart--reproducibility-runbook"><b>⚡ Quickstart</b></a> 
 </p>
 
 
@@ -44,10 +47,11 @@ gantt
 
     section Phase 2: Synthesis & Defense
     Results Chapter Assembly             :done,         2026-11-30, 2026-12-01
-    Full Draft (Discussion & Submission) :crit,    2026-12-02, 2026-12-04
-    Presentation Outline & Slides        :         2026-12-05, 2026-12-10
-    Final Thesis Assembly                :         2026-12-11, 2026-12-13
+    Full Draft (Discussion & Submission) :done,    2026-12-02, 2026-12-04
+    Presentation Outline & Slides        :active,         2026-12-05, 2026-12-10
+    Final Thesis Assembly                :         2026-12-11, 2026-12-16
     Defense Presentation                 :milestone, 2026-12-18, 0d
+    BU Digital Library ETD Submission    :milestone, 2027-01-10, 0d
 ```
 
 <!-- ```mermaid
@@ -71,15 +75,26 @@ timeline
 
 | Target Date | Milestone / Objective | Status | Key Deliverables / Artifacts |
 | :--- | :--- | :---: | :--- |
-| __Nov 22__ | Pipeline setup report & pilot evaluation | ✅ Completed | `scripts/pipeline/`, pilot metric report |
-| __Nov 25__ | Revised draft with 15–20 data examples | ✅ Completed | Chapter 2–3 draft, pivot sample charts |
-| __Nov 29__ | Full pipeline execution & corpus results | ✅ Completed | Statistical outputs, table placeholders |
-| __Dec 01__ | Results chapter draft | 🔄 In Progress | Draft Chapter 4 (Results) |
-| __Dec 04__ | Full-picture draft submission | ⏳ Queued | Submission to Advisory Board |
-| __Dec 06__ | Presentation outline & code freeze | ⏳ Queued | Public reproducible release |
-| __Dec 10__ | Presentation slides draft | ⏳ Queued | Slide deck v1 |
-| __Dec 13__ | Final thesis assembly | ⏳ Queued | Complete thesis PDF |
-| __Dec 18__ | __Thesis Defense__ | 🎯 Goal | Final slides & defense recording |
+| __Nov 22__ | Pipeline setup report & pilot evaluation | ✅ Completed | `scripts/pipeline/`, pilot metric report (Issue #1) |
+| __Nov 25__ | Data architecture & annotation schema v1 | ✅ Completed | Schema template, pilot $N=15$ dataset (Issue #2) |
+| __Nov 30__ | Codebook v2 decoupled scoring upgrade | ✅ Completed | `docs/CODEBOOK.md` v2.0, data dictionary (Issue #3) |
+| __Dec 01__ | LLM judge deployment & stratified human subsampling | ✅ Completed | `src/cross_audit/llm_judge.py`, `sample_human_audit.py` (Issue #4, #5) |
+| __Dec 04__ | Statistical hypothesis tests & quality-diversity synthesis | ✅ Completed | Cohen's $\kappa$, Gwet's AC1, GLM/$\chi^2$, `fig4_2d_quality_diversity_planes.png` (Issue #6, #7) |
+| __Dec 10__ | Manuscript update to Advisory Board | 🔍 Under Review | Full compiled PDF manuscript draft (Issue #9) |
+| __Dec 13__ | Modular LaTeX thesis codebase sync | 🔄 In Progress | Modular chapters synchronized via Overleaf (Issue #8) |
+| __Dec 16__ | Defense slide deck v1 & dry runs | ⏳ Scheduled | Presentation deck (`slides/defense_deck.pdf`, Issue #10) |
+| __Dec 18__ | __Master's Thesis Oral Defense__ | 🎯 Milestone | Oral examination & committee deliberation (Issue #11) |
+| __Dec 28__ | Post-defense revisions & advisor sign-off | ⏳ Scheduled | Final LaTeX revisions addressing committee edits (Issue #12) |
+| __Jan 02__ | Open-science replication kit archival | ⏳ Scheduled | GitHub Release v1.0.0 & Zenodo DOI packaging (Issue #13) |
+| __Jan 10__ | __BU Library Digital ETD Submission__ | 🎯 Hard Deadline | Institutional ETD repository clearance (Issue #14) |
+
+### Interactive Project Management & Sprint Views
+
+The research execution lifecycle is actively managed via the public **[Thesis Sprint GitHub Project Board](https://github.com/users/mxzhelean/projects/4)** across three specialized operational views:
+
+* 🗓️ **Roadmap View**: Chronological Gantt timeline tracking Phase I–IV milestone spans, anchored by vertical deadlines for the *Pilot Freeze*, *Full Corpus Freeze*, *Oral Defense (12/18)*, and *BU Library ETD Filing (01/05)*.
+* 📊 **Deliverable Matrix (Table View)**: Granular, single-source inventory mapping every task to its corresponding `Phase`, `Track` (Pipeline / Data / Manuscript / Milestone), and verified code/data artifact path.
+* 🗂️ **Executive Kanban Board**: Four-column workflow tracking task progression from `Backlog / Scheduled` $\rightarrow$ `In Progress` $\rightarrow$ `Advisory / Committee Review` (for formal committee clearance) $\rightarrow$ `Done / Frozen`.
 
 ---
 
