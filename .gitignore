@@ -244,4 +244,5 @@ data/embeddings/*
 
 # Other files
 *.pdf
+!doc/reports/slides/defense_deck.pdf
 *.xlsx
