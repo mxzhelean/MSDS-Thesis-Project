@@ -1,6 +1,124 @@
 % ============================================================
-%  appendices/app_e_stats_method.tex — Appendix E: Statistical Methodology & Formulations
+%  appendix/app_e_stats_method.tex — Appendix E: Statistical Specifications
 % ============================================================
 
-\chapter{Full Statistical Methodology \& Formulations}
+\chapter{Statistical Inference Specifications and Boundary Formulations}
 \label{app:stats_method}
+
+This appendix documents the complete closed-form equations, tie-corrections, resampling algorithms, and boundary-case protocols referenced in Section~\ref{sec:metrics} of Chapter~\ref{ch:methodology}. Consistent with the overarching guardrails of this study, all tests are governed by a deterministic random seed ($B = 10{,}000$ resamples for Monte Carlo and bootstrap procedures, with simulated $p$-values bounded below by $1/(B+1)$) and family-wise error control via the Holm--Bonferroni step-down procedure ($\text{FWER} \le \alpha = 0.05$) across $m = \binom{3}{2} = 3$ pairwise model contrasts (\cite{Holm1979}).
+
+% ------------------------------------------------------------
+\section{Length-Comparability Routing and Surface Lexical Metrics}
+\label{app:e_sec_length_lexical}
+
+Let $W_i$ denote the Track~B plain-text word count (\texttt{word\_count}) for response $i$. Within each task, a Kruskal--Wallis omnibus test evaluates whether response length distributions differ across the three foundation models ($n_1 = n_2 = n_3 = 50$). Because verbosity is an endogenous generation property, \texttt{word\_count} is treated strictly as a pre-specified design diagnostic rather than a regression covariate, avoiding post-treatment conditioning bias.
+
+For surface lexical profiling, traditional Type--Token Ratio (\texttt{ttr}, \cite{Templin1957}) is defined as $V_i / W_i$, where $V_i$ is the unique word type count. Because $V_i / W_i$ decays systematically with $W_i$, if the within-task Kruskal--Wallis check yields $p < 0.05$, \texttt{ttr} is relegated to descriptive reporting and inference relies exclusively on the Measure of Textual Lexical Diversity (\texttt{mtld}, \cite{McCarthy2010}), computed as the mean token factor length required to maintain a running \texttt{ttr} threshold of $0.720$ across forward and backward passes.
+
+% ------------------------------------------------------------
+\section{Module 1: Rank-Based and Percentile Bootstrap Specifications}
+\label{app:sec_module1}
+
+Module~1 evaluates non-normal continuous, ordinal, and count outcomes (\texttt{mtld}, \texttt{t2\_quality\_score}, and \texttt{t2\_unit\_count\_k}, alongside auxiliary checks on \texttt{word\_count}, \texttt{ttr}, and response-level Macro \texttt{t2\_code1\_ratio}).
+
+\paragraph{Tie-Adjusted Kruskal--Wallis Test.}
+Across $G = 3$ models with sample sizes $n_g = 50$ and total $N = \sum_{g=1}^G n_g = 150$, let $R_{gi}$ denote the mid-rank of observation $i$ in group $g$, and $\bar{R}_{g\cdot} = \frac{1}{n_g}\sum_{i=1}^{n_g} R_{gi}$. The tie-adjusted omnibus statistic (\cite{Kruskal1952}) is:
+\[
+H_{\mathrm{KW}} = \frac{1}{C_{\mathrm{tie}}} \left[ \frac{12}{N(N+1)} \sum_{g=1}^{G} n_g \left(\bar{R}_{g\cdot} - \frac{N+1}{2}\right)^2 \right], \qquad
+C_{\mathrm{tie}} = 1 - \frac{\sum_{q=1}^{Q_{\mathrm{tie}}} (t_q^3 - t_q)}{N^3 - N}
+\]
+where $t_q$ is the number of observations tied at rank value $q$. Under the null hypothesis of identical distributions, $H_{\mathrm{KW}}$ is evaluated against $\chi^2_{G-1}$ ($\text{df} = 2$).
+
+\paragraph{Pairwise Re-Ranked Mann--Whitney $U$ and Cliff's $\delta$.}
+When $H_{\mathrm{KW}}$ rejects at $\alpha = 0.05$, pairwise contrasts between models $A$ and $B$ are computed via two-sided Mann--Whitney $U$ tests (\cite{Mann1947}) after re-ranking solely within the pooled pair ($n_A + n_B = 100$) to prevent third-group rank distortion. Let $U_A = \sum_{i=1}^{n_A}\sum_{j=1}^{n_B} \mathbb{I}(X_{Ai} > X_{Bj}) + \frac{1}{2}\mathbb{I}(X_{Ai} = X_{Bj})$. The non-parametric dominance effect size is Cliff's $\delta$ (\cite{Romano2006}):
+\[
+\delta = \frac{2U_A}{n_A n_B} - 1 \in [-1, 1]
+\]
+with magnitude thresholds $|\delta| < 0.147$ (negligible), $< 0.330$ (small), $< 0.474$ (medium), and $\ge 0.474$ (large). Group medians and means are accompanied by $95\%$ percentile bootstrap confidence intervals drawn from $B = 10{,}000$ within-model resamples with replacement.
+
+% ------------------------------------------------------------
+\section{Module 2: Binary Gate Routing and Domain Contingency}
+\label{app:sec_module2}
+
+\paragraph{Zero-Failure Sub-Gates (Clopper--Pearson Upper Bound).}
+For any Task~1 sub-gate with zero observed failures across all three models ($x_m = 0$ failures out of $n_m = 50$), hypothesis testing is omitted. Finite-sample residual failure risk is bounded using the exact one-sided Clopper--Pearson $100(1-\alpha)\%$ upper confidence limit (\cite{Clopper1934}):
+\[
+p_U \equiv \pi_{\mathrm{fail,95\%}} = 1 - \alpha^{1/n_m}
+\]
+At $\alpha = 0.05$ and $n_m = 50$, $p_U = 1 - 0.05^{1/50} \approx 0.0582$ ($5.82\%$).
+
+\paragraph{Non-Zero Binary Gates and Effect Sizes.}
+When at least one failure occurs across models, omnibus association is tested via the exact Freeman--Halton extension of Fisher's exact test (\cite{Freeman1951}) or a fixed-margin Monte Carlo $\chi^2$ test ($B = 10{,}000$), gating Holm-corrected pairwise $2 \times 2$ Fisher's exact tests. For two models with empirical pass rates $\hat{p}_A = a/n_A$ and $\hat{p}_B = c/n_B$, the primary effect size is $\Delta\hat{p} = \hat{p}_A - \hat{p}_B$, bounded by the $95\%$ Newcombe hybrid Wilson score interval (\cite{Newcombe1998}):
+\[
+\left[\Delta\hat{p} - \sqrt{(\hat{p}_A - l_A)^2 + (u_B - \hat{p}_B)^2}, \;\; \Delta\hat{p} + \sqrt{(u_A - \hat{p}_A)^2 + (\hat{p}_B - l_B)^2}\right]
+\]
+where $(l_g, u_g)$ denote the individual Wilson score limits (\cite{Wilson1927}) for model $g \in \{A, B\}$:
+\[
+(l_g, u_g) = \frac{\hat{p}_g + \frac{z_{1-\alpha/2}^2}{2n_g} \pm z_{1-\alpha/2}\sqrt{\frac{\hat{p}_g(1-\hat{p}_g)}{n_g} + \frac{z_{1-\alpha/2}^2}{4n_g^2}}}{1 + \frac{z_{1-\alpha/2}^2}{n_g}}
+\]
+To prevent division-by-zero divergence when one model has zero failures, the secondary stabilized odds ratio adds a Haldane--Anscombe continuity correction of $0.5$ (\cite{Haldane1956, Woolf1955}):
+\[
+\mathrm{OR}_{\mathrm{stab}} = \frac{(a + 0.5)(d + 0.5)}{(b + 0.5)(c + 0.5)}, \qquad
+\mathrm{SE}(\ln \mathrm{OR}_{\mathrm{stab}}) = \sqrt{\frac{1}{a+0.5} + \frac{1}{b+0.5} + \frac{1}{c+0.5} + \frac{1}{d+0.5}}
+\]
+where $b = n_A - a$ and $d = n_B - c$.
+
+\paragraph{Domain-Bucket Contingency and Exploratory Residuals.}
+For the $3 \times C$ (omnibus) and $2 \times C$ (Holm-corrected pairwise) contingency tables of Task~1 \texttt{domain\_bucket} counts $O_{ij}$ with row totals $R_i$, column totals $C_j$, and grand total $N_{\mathrm{tab}}$, exact $p$-values are estimated via $B = 10{,}000$ fixed-margin random tables generated by Patefield's algorithm (\cite{Patefield1981}). Compositional effect size is measured by Cramér's $V = \sqrt{\chi^2 / [N_{\mathrm{tab}} \min(R-1, C-1)]}$ (\cite{Cohen1988}). To inspect which buckets drive omnibus divergence without inflating family-wise error, adjusted standardized Pearson residuals (\cite{Haberman1973}) are evaluated strictly as exploratory diagnostics ($|e_{ij}| > 2$):
+\[
+e_{ij} = \frac{O_{ij} - E_{ij}}{\sqrt{E_{ij}\left(1 - \frac{R_i}{N_{\mathrm{tab}}}\right)\left(1 - \frac{C_j}{N_{\mathrm{tab}}}\right)}}, \qquad E_{ij} = \frac{R_i C_j}{N_{\mathrm{tab}}}
+\]
+
+% ------------------------------------------------------------
+\section{Module 3: Analogy Entropy Estimators and BCa Bootstrap}
+\label{app:sec_module3}
+
+Let $n_{m,i}$ denote the count of responses from model $m$ assigned to analogy bucket $i$, $K_m = \sum_{i=1}^{C} \mathbb{I}(n_{m,i} > 0)$ denote observed bucket richness, and $\hat{p}_i = n_{m,i}/n_m$. Module~3 computes four complementary diversity quantities (\cite{Shannon1948, Miller1955, Hill1973, Pielou1966}):
+\[
+\begin{aligned}
+H_m &= -\sum_{i=1}^{K_m} \hat{p}_i \log_2 \hat{p}_i, &
+H_m^{\mathrm{MM}} &= H_m + \frac{K_m - 1}{2 n_m \ln 2} \\
+N_{\mathrm{eff},m} &= 2^{H_m}, &
+J_m &= \begin{cases} \dfrac{H_m}{\log_2 K_m}, & K_m > 1 \\[6pt] 0, & K_m \le 1 \end{cases}
+\end{aligned}
+\]
+To mitigate small-$K_m$ ceiling artifacts (where $J_m = 1.0$ whenever two buckets occur equally), $J_m$ is interpreted strictly alongside $H_m$, $K_m$, and $N_{\mathrm{eff},m}$.
+
+\paragraph{BCa Bootstrap Confidence Intervals for $H_m$.}
+Because plug-in Shannon entropy $H_m$ exhibits negative finite-sample bias and skewed sampling distributions at $n_m = 50$, $95\%$ confidence intervals for $H_m$ are constructed via the Bias-Corrected and Accelerated (BCa) bootstrap (\cite{Efron1987}) across $B = 10{,}000$ resamples $\{\hat{H}_m^{*(b)}\}_{b=1}^{B}$. Let $\Phi(\cdot)$ and $\Phi^{-1}(\cdot)$ denote the standard normal CDF and quantile function. The bias-correction factor $\hat{z}_0$ and jackknife acceleration parameter $\hat{a}$ are computed as:
+\[
+\hat{z}_0 = \Phi^{-1}\!\left(\frac{1}{B}\sum_{b=1}^{B} \mathbb{I}\!\left(\hat{H}_m^{*(b)} < H_m\right)\right), \qquad
+\hat{a} = \frac{\sum_{i=1}^{n_m} \left(\bar{H}_{m,(\cdot)} - H_{m,(-i)}\right)^3}{6 \left[\sum_{i=1}^{n_m} \left(\bar{H}_{m,(\cdot)} - H_{m,(-i)}\right)^2\right]^{3/2}}
+\]
+where $H_{m,(-i)}$ is the leave-one-out jackknife entropy estimate and $\bar{H}_{m,(\cdot)} = \frac{1}{n_m}\sum_{i=1}^{n_m} H_{m,(-i)}$. The adjusted lower and upper quantile levels $\alpha_1, \alpha_2$ are:
+\[
+\alpha_1 = \Phi\!\left(\hat{z}_0 + \frac{\hat{z}_0 + z_{\alpha/2}}{1 - \hat{a}(\hat{z}_0 + z_{\alpha/2})}\right), \qquad
+\alpha_2 = \Phi\!\left(\hat{z}_0 + \frac{\hat{z}_0 + z_{1-\alpha/2}}{1 - \hat{a}(\hat{z}_0 + z_{1-\alpha/2})}\right)
+\]
+
+\paragraph{Pairwise Entropy Permutation Test.}
+For models $A$ and $B$, the observed entropy contrast is $\Delta H_{\mathrm{obs}} = H_A - H_B$. Under the null hypothesis of exchangeable bucket distributions, the $n_A + n_B = 100$ bucket labels are randomly permuted $B = 10{,}000$ times into two groups of size $50$, yielding two-sided estimated $p$-values:
+\[
+\hat{p}_{\mathrm{perm}} = \frac{1 + \sum_{b=1}^{B} \mathbb{I}\!\left(|\Delta H^{*(b)}| \ge |\Delta H_{\mathrm{obs}}|\right)}{B + 1}
+\]
+adjusted across the three pairs via Holm--Bonferroni.
+
+% ------------------------------------------------------------
+\section{Module 4: Cluster-Aware Epistemic Perspective Inference}
+\label{app:sec_module4}
+
+In Task~2, $N_{\mathrm{cl}} = 150$ independent responses ($n_m = 50$ per model) yield $M_m = \sum_{i \in \mathcal{I}_m} k_i$ segmented topic units, where unit $j$ in response $i$ carries binary code $Y_{ij} \in \{0, 1\}$. Let $S_i = \sum_{j=1}^{k_i} Y_{ij}$ denote the total \texttt{Code~1} count in response $i$.
+
+\paragraph{Informative Cluster Size Contrast (Micro vs. Macro Estimands).}
+The primary Micro proportion $\hat{\pi}_m = \sum_{i \in \mathcal{I}_m} S_i / \sum_{i \in \mathcal{I}_m} k_i$ weights each response proportionally to its unit count $k_i$, capturing the overall share of \texttt{Code~1} proposals encountered across the output pool. By contrast, the auxiliary Macro average $\hat{\pi}_m^{\mathrm{macro}} = \frac{1}{n_m}\sum_{i \in \mathcal{I}_m} (S_i / k_i)$ weights every response equally regardless of $k_i$. Divergences between $\hat{\pi}_m$ and $\hat{\pi}_m^{\mathrm{macro}}$ diagnose informative cluster sizes, wherein responses generating more project proposals exhibit systematically higher or lower \texttt{Code~1} density.
+
+\paragraph{Within-Model Response-Level Cluster Bootstrap (Primary).}
+To preserve intra-response correlation without assuming homogeneous cluster-size distributions across models (\cite{Field2007, Cameron2008}), $B = 10{,}000$ bootstrap iterations independently resample $n_m = 50$ intact response pairs $\{(k_i^*, S_i^*)\}_{i=1}^{50}$ with replacement within each model $m$. For replicate $b$, $\hat{\pi}_m^{*(b)} = \sum_{i=1}^{50} S_i^{*(b)} / \sum_{i=1}^{50} k_i^{*(b)}$, and pairwise difference replicates are formed as $\Delta\hat{\pi}^{*(b)} = \hat{\pi}_A^{*(b)} - \hat{\pi}_B^{*(b)}$. Both single-model proportions and pairwise contrasts are bounded by $95\%$ percentile intervals taken from the $2.5\text{th}$ and $97.5\text{th}$ percentiles of the bootstrap replicates.
+
+\paragraph{Response-Level Cluster Permutation Test (Secondary Confirmation).}
+To test global divergence across models, model labels are permuted across all $150$ intact response clusters $(k_i, S_i)$ while preserving group sizes ($50, 50, 50$). Omnibus dispersion is measured by the unit-weighted between-model sum of squared deviations:
+\[
+Q = \sum_{m=1}^{3} M_m \left(\hat{\pi}_m - \hat{\pi}^{\mathrm{pool}}\right)^2, \qquad
+\hat{\pi}^{\mathrm{pool}} = \frac{\sum_{m=1}^{3} \sum_{i \in \mathcal{I}_m} S_i}{\sum_{m=1}^{3} M_m}
+\]
+When the omnibus permutation $p$-value rejects at $\alpha = 0.05$, pairwise label permutations ($n_A + n_B = 100$ intact responses) evaluate $|T| = |\hat{\pi}_A - \hat{\pi}_B|$ with Holm correction across the three pairs. Because permuting intact clusters tests the joint exchangeability of $(k_i, S_i)$ across models, differences in the distribution of $k_i$ alone can influence the null dispersion of $Q$ and $T$. Accordingly, permutation $p$-values are interpreted strictly alongside this $k_i$ exchangeability boundary, with within-model cluster bootstrap intervals retaining primary evidentiary priority.
